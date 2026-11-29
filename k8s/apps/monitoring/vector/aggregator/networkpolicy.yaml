@@ -34,6 +34,8 @@ spec:
               protocol: UDP
             - port: "6666"
               protocol: UDP
+            - port: "6667"
+              protocol: UDP
             # HTTP ingest behind the internal gateway's vector-ingest route.
             - port: "6006"
               protocol: TCP

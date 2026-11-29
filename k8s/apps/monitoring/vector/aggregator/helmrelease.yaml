@@ -132,6 +132,9 @@ spec:
       - name: netconsole
         containerPort: 6666
         protocol: UDP
+      - name: gw-netconsole
+        containerPort: 6667
+        protocol: UDP
       - name: network-syslog
         containerPort: 5514
         protocol: UDP
@@ -186,6 +189,10 @@ spec:
         - name: netconsole
           port: 6666
           targetPort: 6666
+          protocol: UDP
+        - name: gw-netconsole
+          port: 6667
+          targetPort: 6667
           protocol: UDP
         # Network devices (Beefchunk and the OOB devices) send syslog to the
         # standard port; the container listens unprivileged.

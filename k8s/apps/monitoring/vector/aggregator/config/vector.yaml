@@ -58,6 +58,15 @@ sources:
     decoding:
       codec: bytes
 
+  # The gateway's kernel log has its own port, because the LoadBalancer may
+  # rewrite source addresses and so cannot tell the senders apart.
+  gateway_netconsole:
+    type: socket
+    mode: udp
+    address: 0.0.0.0:6667
+    decoding:
+      codec: bytes
+
 # Transformations
 transforms:
   kubernetes_remap:
@@ -272,6 +281,17 @@ transforms:
       .timestamp = now()
       .msg = .message
 
+  vlogs_gateway_netconsole_tag:
+    type: remap
+    inputs:
+      - gateway_netconsole
+    source: |-
+      .source_stream = "gateway-netconsole"
+      .host = "gateway"
+      .service = "kernel"
+      .timestamp = now()
+      .msg = .message
+
   vlogs_common_normalize:
     type: remap
     inputs:
@@ -279,6 +299,7 @@ transforms:
       - vlogs_vyos_tag
       - vlogs_katl_tag
       - vlogs_pve_netconsole_tag
+      - vlogs_gateway_netconsole_tag
       - vlogs_http_tag
       - vlogs_network_tag
     source: |-
