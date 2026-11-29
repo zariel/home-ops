@@ -9,6 +9,7 @@ resources:
   - networkpolicy.yaml
   - template.yaml
   - github.yaml
+  - katl.yaml
   - forgejo.yaml
 configMapGenerator:
   - name: renovate-env

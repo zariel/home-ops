@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/renovate-operator.mogenius.com/renovatejob_v1alpha1.json
+apiVersion: renovate-operator.mogenius.com/v1alpha1
+kind: RenovateJob
+metadata:
+  name: renovate-katl
+  namespace: renovate-system
+spec:
+  templateRef:
+    name: renovate
+  schedule: "CRON_TZ=Europe/London 4,34 * * * *"
+  provider:
+    name: github
+  discoveryFilters:
+    - katl-dev/extensions
+    - katl-dev/extension-template
+  secretRef: renovate-katl-token
+  renovateConfig:
+    fileName: config.json
+    inline: |
+      {
+        "platformCommit": "enabled",
+        "platformAutomerge": false
+      }
