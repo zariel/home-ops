@@ -20,7 +20,8 @@ ADDRESS = os.environ.get("PRINTER_ADDRESS", "10.1.2.70")
 CERTIFICATES = "/net/security/certificate/certificate.html"
 IMPORT = "/net/security/certificate/import.html"
 HTTP_SETTINGS = "/net/net/certificate/http.html"
-IDLE = {"Ready", "Sleep", "Deep Sleep"}
+IDLE = {"Ready"}
+EXPIRY_WARNING_SECONDS = 14 * 24 * 60 * 60
 
 
 def words(value):
@@ -102,6 +103,12 @@ def check_response(body, operation):
         raise RuntimeError("Printer rejected " + operation)
 
 
+def defer_renewal(status, expiry):
+    if expiry is None or expiry - time.time() <= EXPIRY_WARNING_SECONDS:
+        raise RuntimeError(f"Printer certificate is not updated and is near expiry or its expiry is unknown; printer status: {status}")
+    print("Printer is sleeping or busy; certificate renewal deferred until the next scheduled check:", status)
+
+
 class Printer:
     def __init__(self):
         self.pin = os.environ["PRINTER_BOOTSTRAP_SHA256"].lower().replace(":", "")
@@ -137,7 +144,9 @@ class Printer:
     def served_certificate(self):
         connection, verified = self.trusted_connection()
         try:
-            return hashlib.sha256(connection.sock.getpeercert(binary_form=True)).hexdigest(), verified
+            cert = connection.sock.getpeercert() if verified else None
+            expiry = ssl.cert_time_to_seconds(cert["notAfter"]) if cert else None
+            return hashlib.sha256(connection.sock.getpeercert(binary_form=True)).hexdigest(), verified, expiry
         finally:
             connection.close()
 
@@ -304,7 +313,7 @@ class Printer:
         deadline = time.monotonic() + 180
         while time.monotonic() < deadline:
             try:
-                fingerprint, verified = self.served_certificate()
+                fingerprint, verified, _ = self.served_certificate()
                 if verified and fingerprint == desired:
                     break
             except (OSError, http.client.HTTPException, RuntimeError):
@@ -342,7 +351,7 @@ def main():
     ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER).load_cert_chain(cert_path, key_path)
     pem = re.search(rb"-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----", cert_path.read_bytes(), re.S).group().decode()
     desired = hashlib.sha256(ssl.PEM_cert_to_DER_cert(pem)).hexdigest()
-    current, verified = printer.served_certificate()
+    current, verified, expiry = printer.served_certificate()
     if current == desired:
         if not verified:
             raise RuntimeError("Desired printer certificate is served but its public CA chain could not be verified")
@@ -351,7 +360,7 @@ def main():
     printer.login()
     status = printer.status()
     if status not in IDLE:
-        print("Printer is busy; certificate renewal deferred until the next scheduled check:", status)
+        defer_renewal(status, expiry)
         return
     stored = printer.certificates()
     _, _, active, _ = printer.http_settings()
@@ -367,7 +376,8 @@ def main():
             if len(printer.certificates()) >= 6:
                 raise RuntimeError("Printer certificate store is full; unrelated certificates were preserved")
         index = printer.upload((directory / "keystore.p12").read_bytes(), serial)
-    printer.activate(index, desired)
+    if not printer.activate(index, desired):
+        defer_renewal("not ready", expiry)
 
 
 if __name__ == "__main__":
