@@ -68,7 +68,7 @@ spec:
       type: Recreate
     image:
       rootless: true
-      tag: 16.0.5
+      tag: 17.0.2
     resources:
       requests:
         memory: 256Mi
