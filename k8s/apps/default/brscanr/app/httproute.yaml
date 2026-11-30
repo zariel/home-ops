@@ -17,7 +17,7 @@ spec:
       sectionName: https
   rules:
     - backendRefs:
-        - name: brscanr-pending
+        - name: brscanr
           port: 8080
       matches:
         - path:

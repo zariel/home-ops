@@ -12,11 +12,9 @@ Hardware validation on 2026-11-01 found:
 - Replaying the platen request's idempotency key returned the same job with HTTP 200 without starting another acquisition.
 - The physical Scan to PC callback still requires an operator button press and confirmation in `/api/status` and `/api/jobs`.
 
-The internal route at <https://brscanr.cbannister.xyz> requires Pocket ID membership in `admin`. It deliberately targets the empty `brscanr-pending` Service until hardware validation completes. Envoy protects every HTTP path, including the JSON API and retained PDFs. Authentication must be renewed after the 15-minute access token expires.
+The internal route at <https://brscanr.cbannister.xyz> requires Pocket ID membership in `admin`. It routes requests to the `brscanr` Service on port 8080. Keep HTTP access behind Envoy, which provides authentication for every path, including the JSON API and retained PDFs. Authentication must be renewed after the 15-minute access token expires.
 
 Keep the existing Paperless scanner sidecar and LAN attachment until physical validation succeeds. Then remove the sidecar, its mounts, the trusted-LAN annotation and the Multus dependency. Preserve the Paperless PVC and its retained `scanner-spool` artifacts. Stop the old destination owner and allow its registration lease to expire before reusing its destination name.
-
-After validating authentication, change the HTTPRoute backend to `brscanr:8080` and remove the pending Service. Do not expose the HTTP Service directly: brscanr has no built-in authentication.
 
 ## Network requirements
 
