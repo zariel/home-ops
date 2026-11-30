@@ -36,6 +36,9 @@ spec:
         - name: bind-keys
           secret:
             secretName: bind
+        - name: bind-notify
+          secret:
+            secretName: bind-notify
         - name: bind-cache
           persistentVolumeClaim:
             claimName: bind-primary-cache
@@ -124,6 +127,9 @@ spec:
             - mountPath: /etc/bind/keys/rndc.key
               name: bind-keys
               subPath: rndc.key
+            - mountPath: /etc/bind/keys/notify.key
+              name: bind-notify
+              subPath: notify.key
             - mountPath: /var/cache/bind
               name: bind-cache
         - name: bind-exporter

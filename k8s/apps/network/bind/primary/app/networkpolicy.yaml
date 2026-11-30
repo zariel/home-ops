@@ -33,11 +33,11 @@ spec:
             - port: "9119"
               protocol: TCP
   egress:
-    # NOTIFY to the nameserver address, the bind LoadBalancer in front of every
-    # instance.
+    # Signed NOTIFY to each secondary through its own Service.
     - toEndpoints:
         - matchLabels:
             app: bind
+            role: secondary
       toPorts: &dns
         - ports:
             - port: "53"

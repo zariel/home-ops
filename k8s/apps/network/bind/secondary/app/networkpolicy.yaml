@@ -33,10 +33,11 @@ spec:
             - port: "9119"
               protocol: TCP
   egress:
-    # Zone transfers and SOA checks against the primary, and NOTIFY replies.
+    # Zone transfers and SOA checks against the primary.
     - toEndpoints:
         - matchLabels:
             app: bind
+            role: primary
       toPorts: &dns
         - ports:
             - port: "53"
