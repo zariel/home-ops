@@ -3,6 +3,9 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - externalsecret.yaml
+  - services.yaml
+  - statefulset.yaml
   - ./networkpolicy.yaml
   - deployment.yaml
   - podmonitor.yaml
@@ -11,3 +14,6 @@ configMapGenerator:
   - name: bind-secondary-config
     files:
       - config/named-secondary.conf
+  - name: bind-secondary-notify-config
+    files:
+      - named-secondary.conf=config/named-secondary-notify.conf

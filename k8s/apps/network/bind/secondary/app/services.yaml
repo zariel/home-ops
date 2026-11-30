@@ -1,0 +1,45 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/core/service_v1.json
+apiVersion: v1
+kind: Service
+metadata:
+  name: bind-secondary
+spec:
+  clusterIP: None
+  selector:
+    app: bind
+    role: secondary
+  ports:
+    - name: dns-udp
+      port: 53
+      protocol: UDP
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/core/service_v1.json
+apiVersion: v1
+kind: Service
+metadata:
+  name: bind-secondary-0
+spec:
+  # BIND requires a stable IP per NOTIFY recipient.
+  clusterIP: 172.21.0.53
+  selector:
+    statefulset.kubernetes.io/pod-name: bind-secondary-0
+  ports:
+    - name: dns-udp
+      port: 53
+      protocol: UDP
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/core/service_v1.json
+apiVersion: v1
+kind: Service
+metadata:
+  name: bind-secondary-1
+spec:
+  # BIND requires a stable IP per NOTIFY recipient.
+  clusterIP: 172.21.0.54
+  selector:
+    statefulset.kubernetes.io/pod-name: bind-secondary-1
+  ports:
+    - name: dns-udp
+      port: 53
+      protocol: UDP
