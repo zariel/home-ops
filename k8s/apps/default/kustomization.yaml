@@ -45,3 +45,4 @@ resources:
   - ./speedtest-tracker/ks.yaml
   - ./privatebin/ks.yaml
   - ./flare/ks.yaml
+  - ./convertx/ks.yaml
