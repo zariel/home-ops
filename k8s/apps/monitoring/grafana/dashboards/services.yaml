@@ -13,7 +13,7 @@ spec:
   grafanaCom:
     # renovate: depName="autobrr / Overview"
     id: 25872
-    revision: 4
+    revision: 5
   datasources:
     - inputName: DS_PROMETHEUS
       datasourceName: victoriametrics
