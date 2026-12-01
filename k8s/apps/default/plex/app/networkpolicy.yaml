@@ -84,6 +84,7 @@ spec:
         - matchName: me.plexapp.com
         - matchName: resources-cdn.plexapp.com
         - matchName: image.tmdb.org
+        - matchName: secure.gravatar.com
         # TV show theme music.
         - matchName: tvthemes.plexapp.com
       toPorts:
