@@ -1,0 +1,32 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: miru
+  namespace: default
+spec:
+  targetNamespace: default
+  path: ./k8s/apps/default/miru/app
+  dependsOn:
+    - name: common
+    - name: pocket-id-instance
+    - name: rook-ceph-cluster
+      namespace: rook-ceph
+    - name: volsync
+      namespace: volsync-system
+  components:
+    - ../../../../components/volsync
+  postBuild:
+    substitute:
+      APP: miru
+      VOLSYNC_CAPACITY: 2Gi
+      VOLSYNC_SOURCE_CACHE_CAPACITY: 2Gi
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: home-kubernetes
+    namespace: flux-system
+  interval: 1h
+  retryInterval: 1m
+  timeout: 5m
+  wait: true

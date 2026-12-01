@@ -36,6 +36,7 @@ spec:
               values:
                 - sonarr
                 - tautulli
+                - miru
                 - seerr
                 - maintainerr
                 - wizarr

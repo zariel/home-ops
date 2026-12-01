@@ -6,6 +6,7 @@ components:
   - ../../components/common
 resources:
   - jellystat/ks.yaml
+  - miru/ks.yaml
   - cleanrr/ks.yaml
   - jellyfin/ks.yaml
   - plex/ks.yaml

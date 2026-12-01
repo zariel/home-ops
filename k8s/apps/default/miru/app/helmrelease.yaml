@@ -1,0 +1,62 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: miru
+spec:
+  interval: 1h
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+  ref:
+    tag: 1.7.0
+  url: oci://ghcr.io/hononeko/charts/miru
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: miru
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: miru
+  values:
+    workload:
+      annotations:
+        reloader.stakater.com/auto: "true"
+    podLabels:
+      cbannister.xyz/egress: internet
+      cbannister.xyz/egress-internal-gateway: "true"
+      cbannister.xyz/ingress: internal-gateway
+    serviceAccount:
+      create: false
+    existingSecret: miru-secrets
+    persistence:
+      existingClaim: miru
+    extraEnv:
+      - name: TZ
+        value: Europe/London
+      - name: OIDC_CLIENT_SECRET
+        valueFrom:
+          secretKeyRef:
+            name: miru-oidc
+            key: client-secret
+    auth:
+      mode: oidc
+      cookieSecure: "true"
+      oidc:
+        issuerUrl: https://id.cbannister.xyz
+        clientId: miru
+        redirectUri: https://miru.cbannister.xyz/api/v1/auth/oidc/callback
+        displayName: Pocket ID
+        adminGroups: admin
+    httpRoute:
+      enabled: true
+      hostnames:
+        - miru.cbannister.xyz
+      parentRefs:
+        - name: internal-cbannister-xyz
+          namespace: network
+          kind: ListenerSet
+          sectionName: https
