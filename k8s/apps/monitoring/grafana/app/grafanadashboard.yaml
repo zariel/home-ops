@@ -477,7 +477,7 @@ spec:
   grafanaCom:
     # renovate: depName="qBittorrent / Overview"
     id: 25156
-    revision: 10
+    revision: 11
   datasources:
     - inputName: DS_PROMETHEUS
       datasourceName: victoriametrics
