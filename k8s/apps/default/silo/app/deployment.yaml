@@ -53,7 +53,7 @@ spec:
               readOnly: true
       containers:
         - name: app
-          image: ghcr.io/silo-server/silo-server:latest@sha256:af74bfb12821307e7d09f0bc3c98280b3851a996415a2edf6e487165351b4431
+          image: ghcr.io/silo-server/silo-server:latest@sha256:1388a30a24411f7b6b42fcda562bc4edf8b44333858eedecdea21b1607d41371
           # Run directly as the pod user with external PostgreSQL.
           command: [silo]
           env:
