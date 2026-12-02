@@ -43,8 +43,7 @@ spec:
             name: miru-oidc
             key: client-secret
     jellyfin:
-      # Jellyfin rejects Miru's WebSocket authentication. Poll its HTTP API.
-      websocketEnabled: false
+      websocketEnabled: true
     auth:
       mode: oidc
       cookieSecure: "true"
