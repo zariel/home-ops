@@ -1,0 +1,12 @@
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  name: otbr-zbt-2
+spec:
+  spec:
+    devices:
+      requests:
+        - name: radio
+          exactly:
+            deviceClassName: zbt-2.usb.jacaudi.dev

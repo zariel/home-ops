@@ -12,6 +12,8 @@ spec:
   components:
     - ../../../../components/volsync
   dependsOn:
+    - name: usb-dra
+      namespace: kube-system
     - name: multus-networks
       namespace: kube-system
   healthChecks:

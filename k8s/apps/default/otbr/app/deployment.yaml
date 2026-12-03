@@ -27,6 +27,9 @@ spec:
           }]
     spec:
       hostname: otbr
+      resourceClaims:
+        - name: radio
+          resourceClaimTemplateName: otbr-zbt-2
       containers:
         - name: otbr
           image: openthread/border-router:v2026.12.0@sha256:4798f4c0ddc8f80160e2fec36d3594e0910fe4f6d6e869ef3164b77acc2b0b3c
@@ -34,7 +37,7 @@ spec:
             - name: TZ
               value: Europe/London
             - name: OT_RCP_DEVICE
-              value: "spinel+hdlc+uart:///dev/ttyACM0?uart-baudrate=460800&uart-flow-control"
+              value: "spinel+hdlc+uart:///dev/dra/radio/tty0?uart-baudrate=460800&uart-flow-control"
             - name: OT_INFRA_IF
               value: net1
             - name: OT_THREAD_IF
@@ -74,7 +77,8 @@ spec:
               cpu: 10m
             limits:
               memory: 512Mi
-              kernel.org/zbt: 1
+            claims:
+              - name: radio
           volumeMounts:
             - mountPath: /data
               name: config
