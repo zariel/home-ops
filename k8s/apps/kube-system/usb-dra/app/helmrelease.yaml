@@ -1,0 +1,40 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: usb-dra
+spec:
+  postRenderers:
+    - kustomize:
+        patches:
+          - patch: |
+              apiVersion: apps/v1
+              kind: DaemonSet
+              metadata:
+                name: usb-dra
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: plugin
+                        env:
+                          - name: TZ
+                            value: Europe/London
+            target:
+              kind: DaemonSet
+              name: usb-dra
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: usb-dra
+  values:
+    driver:
+      cdiRoot: /run/cdi
+      include:
+        - "303a:831a"
+    deviceClasses:
+      zbt-2:
+        vendor: "303a"
+        products:
+          - "831a"
