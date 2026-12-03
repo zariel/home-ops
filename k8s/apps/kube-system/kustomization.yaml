@@ -14,6 +14,5 @@ resources:
   - intel-resource-driver/ks.yaml
   - descheduler/ks.yaml
   - multus/ks.yaml
-  - generic-device-plugin/ks.yaml
   - usb-dra/ks.yaml
   # - vrf-mgmt/ks.yaml
