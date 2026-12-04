@@ -47,7 +47,7 @@ spec:
           env:
             - name: TZ
               value: Europe/London
-          image: alpine:3.24
+          image: alpine:3.25
           command:
             - /bin/sh
             - -c
