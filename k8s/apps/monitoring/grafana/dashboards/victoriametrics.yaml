@@ -13,7 +13,7 @@ spec:
   grafanaCom:
     # renovate: depName="VictoriaMetrics - cluster"
     id: 11176
-    revision: 66
+    revision: 67
   variables:
     - name: ds
       value: victoriametrics
