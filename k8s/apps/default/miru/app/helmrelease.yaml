@@ -21,6 +21,22 @@ spec:
   chartRef:
     kind: OCIRepository
     name: miru
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              version: v1
+              kind: Service
+              name: miru
+            patch: |
+              - op: add
+                path: /spec/ports/-
+                value:
+                  name: http-80
+                  port: 80
+                  targetPort: http
+                  protocol: TCP
+                  appProtocol: http
   values:
     workload:
       annotations:
