@@ -12,7 +12,14 @@ spec:
     matchLabels:
       app.kubernetes.io/name: miru
   ingress:
-    - {}
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: default
+            app.kubernetes.io/name: maintainerr
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:

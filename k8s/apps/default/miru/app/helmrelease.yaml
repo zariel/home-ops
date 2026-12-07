@@ -42,8 +42,8 @@ spec:
           secretKeyRef:
             name: miru-oidc
             key: client-secret
-    jellyfin:
-      websocketEnabled: true
+    tautulliCompat:
+      enabled: true
     auth:
       mode: oidc
       cookieSecure: "true"
