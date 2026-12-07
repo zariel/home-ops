@@ -66,8 +66,8 @@ spec:
     - toEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: default
-            app.kubernetes.io/name: tautulli
+            app.kubernetes.io/name: miru
       toPorts:
         - ports:
-            - port: "80"
+            - port: "8080"
               protocol: TCP

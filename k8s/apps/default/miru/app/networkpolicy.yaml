@@ -16,6 +16,9 @@ spec:
         - matchLabels:
             io.kubernetes.pod.namespace: default
             app.kubernetes.io/name: maintainerr
+        - matchLabels:
+            io.kubernetes.pod.namespace: default
+            app.kubernetes.io/name: seerr
       toPorts:
         - ports:
             - port: "8080"
