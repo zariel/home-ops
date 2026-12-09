@@ -1,0 +1,35 @@
+rule_files:
+  - rules.yaml
+evaluation_interval: 1m
+tests:
+  - name: Alert on the certificate served by the printer
+    interval: 1m
+    input_series:
+      - series: probe_ssl_earliest_cert_expiry{job="probe/network/printer-certificate",instance="printer.cbannister.casa:443"}
+        values: 1123200x12
+      - series: probe_ssl_earliest_cert_expiry{job="probe/network/unrelated",instance="unrelated:443"}
+        values: 1123200x12
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: PrinterCertificateExpiring
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: PrinterCertificateExpiring
+        exp_alerts:
+          - exp_labels:
+              instance: printer.cbannister.casa:443
+              job: probe/network/printer-certificate
+              namespace: network
+              severity: warning
+            exp_annotations:
+              summary: The certificate chain served by printer.cbannister.casa:443 expires in less than 14 days.
+              description: Check the printer certificate deployment Job and verify the certificate served by the printer.
+  - name: A renewed certificate clears the warning
+    interval: 1m
+    input_series:
+      - series: probe_ssl_earliest_cert_expiry{job="probe/network/printer-certificate",instance="printer.cbannister.casa:443"}
+        values: 1123200x10 5184000x1
+    alert_rule_test:
+      - eval_time: 11m
+        alertname: PrinterCertificateExpiring
+        exp_alerts: []

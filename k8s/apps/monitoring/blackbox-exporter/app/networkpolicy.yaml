@@ -57,6 +57,13 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
+    # The printer certificate probe verifies the TLS listener on the device.
+    - toCIDR:
+        - 10.1.2.70/32
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
     # ICMP reachability of the NAS, the console server, the PDU, PiKVM, the TESmart KVM and Proxmox.
     - toCIDR:
         - 10.254.1.101/32

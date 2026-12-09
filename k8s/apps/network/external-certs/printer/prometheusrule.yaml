@@ -1,0 +1,19 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: printer-certificate
+spec:
+  groups:
+    - name: printer-certificate.rules
+      rules:
+        - alert: PrinterCertificateExpiring
+          expr: probe_ssl_earliest_cert_expiry{job="probe/network/printer-certificate"} - time() < 14 * 24 * 60 * 60
+          for: 10m
+          labels:
+            namespace: network
+            severity: warning
+          annotations:
+            summary: The certificate chain served by {{ $labels.instance }} expires in less than 14 days.
+            description: Check the printer certificate deployment Job and verify the certificate served by the printer.

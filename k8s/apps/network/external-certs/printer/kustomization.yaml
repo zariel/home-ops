@@ -8,6 +8,8 @@ resources:
   - externalsecret.yaml
   - cronjob.yaml
   - networkpolicy.yaml
+  - probe.yaml
+  - prometheusrule.yaml
 configMapGenerator:
   - name: printer-deploy
     files:

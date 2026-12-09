@@ -147,6 +147,12 @@ spec:
           timeout: 5s
           tcp:
             preferred_ip_protocol: ipv4
+        tcp_tls:
+          prober: tcp
+          timeout: 5s
+          tcp:
+            preferred_ip_protocol: ipv4
+            tls: true
     serviceMonitor:
       enabled: true
       defaults:
