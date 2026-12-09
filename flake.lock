@@ -25,16 +25,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1795873533,
-        "narHash": "sha256-bowYkyGmypGS46Wk/cBRM2VU8TsbSP/O7sOsP1TQ1qo=",
+        "lastModified": 1796834839,
+        "narHash": "sha256-D7Xwz1LowBFUxHYy7W80TsBpG/NBAYA/aUsNH66wGug=",
         "owner": "katl-dev",
         "repo": "katl",
-        "rev": "f4265965bde8c903ccf3261f0bcec855441205f2",
+        "rev": "8c2dc8615b367804ddd41add3865efeb01c15ea0",
         "type": "github"
       },
       "original": {
         "owner": "katl-dev",
-        "ref": "v2026.11.8",
+        "ref": "v2026.11.9",
         "repo": "katl",
         "type": "github"
       }
