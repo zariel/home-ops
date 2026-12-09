@@ -17,7 +17,6 @@ resources:
   - sabnzbd/ks.yaml
   - sonarr/ks.yaml
   - songr/ks.yaml
-  - tautulli/ks.yaml
   - smtp-relay/ks.yaml
   - qbittorrent/ks.yaml
   - autobrr/ks.yaml
