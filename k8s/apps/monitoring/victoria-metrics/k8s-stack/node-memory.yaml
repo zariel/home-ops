@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/operator.victoriametrics.com/vmrule_v1beta1.json
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: node-memory
+  namespace: monitoring
+spec:
+  groups:
+    - name: node-memory.rules
+      rules:
+        - alert: NodeMemoryPressureHigh
+          expr: rate(node_pressure_memory_stalled_seconds_total{job="node-exporter",memory_alert="pressure"}[5m]) > 0.01
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Sustained memory pressure on {{ $labels.instance }}"
+            description: All non-idle tasks have been blocked by memory pressure for more than 1% of each five-minute window over the last 15 minutes.
+        - alert: NodeOOMKill
+          expr: increase(node_vmstat_oom_kill{job="node-exporter",memory_alert="pressure"}[5m]) > 0
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ $labels.instance }} recorded an OOM kill"
+            description: The kernel recorded an out-of-memory kill in the last five minutes. Check the host kernel log for the process and cgroup.

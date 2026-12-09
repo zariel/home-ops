@@ -7,3 +7,4 @@ resources:
   - ./networkpolicy.yaml
   - ./helmrelease.yaml
   - ./vmrules.yaml
+  - ./node-memory.yaml

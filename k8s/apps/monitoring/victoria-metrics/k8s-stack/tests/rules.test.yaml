@@ -1,5 +1,6 @@
 rule_files:
   - rules.yaml
+  - memory.yaml
 evaluation_interval: 1m
 tests:
   - name: One failed target out of nine alerts after ten minutes
@@ -89,4 +90,73 @@ tests:
     alert_rule_test:
       - eval_time: 11m
         alertname: TargetDown
+        exp_alerts: []
+  - name: Utilization still alerts on hosts outside the pressure policy
+    interval: 1m
+    input_series:
+      - series: node_memory_MemAvailable_bytes{job="node-exporter",instance="nas:9100",memory_alert="pressure"}
+        values: 5x20
+      - series: node_memory_MemTotal_bytes{job="node-exporter",instance="nas:9100",memory_alert="pressure"}
+        values: 100x20
+      - series: node_memory_MemAvailable_bytes{job="node-exporter",instance="other:9100"}
+        values: 5x20
+      - series: node_memory_MemTotal_bytes{job="node-exporter",instance="other:9100"}
+        values: 100x20
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: NodeMemoryHighUtilization
+        exp_alerts:
+          - exp_labels:
+              instance: other:9100
+              job: node-exporter
+  - name: Only sustained full memory stalls page on pressure-monitored hosts
+    interval: 1m
+    input_series:
+      - series: node_pressure_memory_stalled_seconds_total{job="node-exporter",instance="nas:9100",memory_alert="pressure"}
+        values: 0+1.2x20
+      - series: node_pressure_memory_stalled_seconds_total{job="node-exporter",instance="pve:9100",memory_alert="pressure"}
+        values: 0+0.3x20
+      - series: node_pressure_memory_stalled_seconds_total{job="node-exporter",instance="other:9100"}
+        values: 0+1.2x20
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: NodeMemoryPressureHigh
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: NodeMemoryPressureHigh
+        exp_alerts:
+          - exp_labels:
+              instance: nas:9100
+              job: node-exporter
+              memory_alert: pressure
+              severity: warning
+            exp_annotations:
+              summary: Sustained memory pressure on nas:9100
+              description: All non-idle tasks have been blocked by memory pressure for more than 1% of each five-minute window over the last 15 minutes.
+  - name: An OOM kill pages when it occurs and clears after the window
+    interval: 1m
+    input_series:
+      - series: node_vmstat_oom_kill{job="node-exporter",instance="nas:9100",memory_alert="pressure"}
+        values: 0x5 1x8
+      - series: node_vmstat_oom_kill{job="node-exporter",instance="pve:9100",memory_alert="pressure"}
+        values: 10x14
+      - series: node_vmstat_oom_kill{job="node-exporter",instance="other:9100"}
+        values: 0x5 1x8
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: NodeOOMKill
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: NodeOOMKill
+        exp_alerts:
+          - exp_labels:
+              instance: nas:9100
+              job: node-exporter
+              memory_alert: pressure
+              severity: critical
+            exp_annotations:
+              summary: nas:9100 recorded an OOM kill
+              description: The kernel recorded an out-of-memory kill in the last five minutes. Check the host kernel log for the process and cgroup.
+      - eval_time: 11m
+        alertname: NodeOOMKill
         exp_alerts: []

@@ -54,6 +54,13 @@ spec:
         NodeBondingDegraded:
           # A single link-up member is sufficient for the current bond topology.
           enabled: false
+        NodeMemoryHighUtilization:
+          spec:
+            expr: |
+              100 - 100 * (
+                node_memory_MemAvailable_bytes{job="node-exporter",memory_alert!="pressure"}
+                / node_memory_MemTotal_bytes{job="node-exporter",memory_alert!="pressure"}
+              ) > 90
         TargetDown:
           spec:
             # On-demand node exporters are intentionally unavailable while powered off.
