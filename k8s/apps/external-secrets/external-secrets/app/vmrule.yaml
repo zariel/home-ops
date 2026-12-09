@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/operator.victoriametrics.com/vmrule_v1beta1.json
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: external-secrets
+spec:
+  groups:
+    - name: external-secrets.rules
+      rules:
+        - alert: ExternalSecretNotReady
+          expr: |
+            max by (exported_namespace, name) (
+              externalsecret_status_condition{condition="Ready",status="False"}
+            ) == 1
+          for: 20m
+          labels:
+            severity: warning
+            namespace: "{{ $labels.exported_namespace }}"
+          annotations:
+            summary: ExternalSecret {{ $labels.exported_namespace }}/{{ $labels.name }} is not ready.
+            description: Check the ExternalSecret status and events for the provider or generator error.

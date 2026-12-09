@@ -1,0 +1,33 @@
+rule_files:
+  - rules.yaml
+evaluation_interval: 1m
+tests:
+  - name: One alert per persistently failing ExternalSecret
+    interval: 1m
+    input_series:
+      - series: externalsecret_status_condition{condition="Ready",status="False",exported_namespace="renovate-system",name="renovate-katl-app",instance="a"}
+        values: 1x21 0x1
+      - series: externalsecret_status_condition{condition="Ready",status="False",exported_namespace="renovate-system",name="renovate-katl-app",instance="b"}
+        values: 1x21 0x1
+      - series: externalsecret_status_condition{condition="Ready",status="False",exported_namespace="default",name="transient"}
+        values: 1x18 0x4
+      - series: externalsecret_status_condition{condition="Ready",status="False",exported_namespace="default",name="healthy"}
+        values: 0x23
+    alert_rule_test:
+      - eval_time: 19m
+        alertname: ExternalSecretNotReady
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: ExternalSecretNotReady
+        exp_alerts:
+          - exp_labels:
+              exported_namespace: renovate-system
+              name: renovate-katl-app
+              namespace: renovate-system
+              severity: warning
+            exp_annotations:
+              summary: ExternalSecret renovate-system/renovate-katl-app is not ready.
+              description: Check the ExternalSecret status and events for the provider or generator error.
+      - eval_time: 22m
+        alertname: ExternalSecretNotReady
+        exp_alerts: []
