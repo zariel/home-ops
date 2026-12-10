@@ -30,7 +30,7 @@ spec:
           env:
             - name: TZ
               value: Europe/London
-          image: ghcr.io/maintainerr/maintainerr:3.33.0
+          image: ghcr.io/maintainerr/maintainerr:3.34.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
