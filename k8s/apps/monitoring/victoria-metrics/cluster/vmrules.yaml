@@ -32,3 +32,26 @@ spec:
             description: >-
               VictoriaLogs on {{ $labels.pod }} is using {{ $value | humanizePercentage }}
               of its memory limit.
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: dns-node-metrics
+spec:
+  groups:
+    - name: dns-node-metrics.rules
+      rules:
+        - alert: DNSNodeMetricsMissing
+          expr: |
+            absent_over_time(up{job="node-exporter",instance="dns1.cbannister.casa:9100"}[5m])
+            or absent_over_time(up{job="node-exporter",instance="dns2.cbannister.casa:9100"}[5m])
+            or absent_over_time(up{job="node-exporter",instance="dns3.cbannister.casa:9100"}[5m])
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: DNS node metrics are missing
+            description: >-
+              VictoriaMetrics is no longer receiving exporter scrape results from
+              {{ $labels.instance }}. Check the node, its local vmagent and the
+              metrics write endpoint.

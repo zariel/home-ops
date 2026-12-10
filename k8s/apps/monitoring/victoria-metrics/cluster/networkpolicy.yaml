@@ -66,6 +66,11 @@ spec:
         - ports:
             - port: "8480"
               protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: monitoring
+            cbannister.xyz/metrics-writer: dns
+      toPorts: *http
     - fromEntities:
         - host
       toPorts: *http
@@ -301,17 +306,6 @@ spec:
     # through the API server, and remote write to vminsert.
     - toEntities:
         - cluster
-    # The DNS VMs' exporters, scraped by address.
-    - toCIDR:
-        - 10.254.53.0/32
-        - 10.254.53.2/32
-        - 10.254.53.4/32
-      toPorts:
-        - ports:
-            - port: "4000"
-              protocol: TCP
-            - port: "5383"
-              protocol: TCP
     # Node, SMART and Proxmox exporters on LAN hosts, scraped by name.
     - toFQDNs:
         - matchPattern: "*.cbannister.casa"

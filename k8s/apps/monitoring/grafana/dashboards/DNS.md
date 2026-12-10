@@ -27,20 +27,21 @@ references this ConfigMap through its existing resource in `grafana`, retaining
 UID `eea5u_I7z` and grafana.com ID 15038. Its obsolete per-type metric queries
 are replaced with the current `record_type` labelled metrics.
 
-The monitoring cluster unit adds native Blocky/DNSdist scrapes against stable
-node addresses (10.254.53.0, .2 and .4), labelled dns-1, dns-2 and dns-3.
+The monitoring cluster receives Blocky, DNSdist, node_exporter and Knot Resolver
+metrics from the vmagent on each DNS node.
 BIND primary and secondary units add bind-exporter v0.8.0 sidecars and
 PodMonitors. Each statistics channel binds only to pod loopback. The blackbox
 unit adds six UDP/TCP DNS answer probes, using the existing exporter and Probe
 collection. These probes also participate in the existing BlackboxProbeFailed
-rule; no alert rules or notification settings are changed.
+rule.
 
 After the changes are committed and pushed through the normal review process,
 reconcile the affected Flux units and allow several scrape intervals for rates.
 Verify three endpoints each for Blocky and DNSdist, three BIND exporters, six
 DNS probes, and matching observations for both hosted zones across all BIND pods.
 The BIND configuration changes cause rolling replacement (primary uses Recreate).
-No secrets or new externally exposed endpoints are needed.
+Roll out the internal metrics write route and provision the vmagent password
+before cutting over the DNS exporter scrapes.
 
 The accompanying `../nix-ops/roles/server/vector.nix` change forwards all Blocky
 queries instead of only abnormal ones. Existing unrelated edits are preserved.
@@ -163,9 +164,12 @@ runs. Visual screenshot validation remains unavailable as described above.
 
 ## Logical upstream drilldowns
 
-Knot Resolver metrics are exported through the existing node_exporter scrape
-on port 9100. The textfile timestamp for `knot-resolver.prom` indicates the
-last successful collection. The resolver management API stays on its Unix socket.
+Node-local vmagent scrapes Blocky, DNSdist, node_exporter and Knot Resolver,
+then remote-writes to VictoriaMetrics through the internal HTTPS gateway. The
+existing exporter job and instance labels stay the same. Use
+`up{job="knot-resolver"}` for scrape health and
+`resolver_request_total{job="knot-resolver"}` for resolver traffic. The
+DNSNodeMetricsMissing alert detects a node that stops sending samples.
 
 The overview groups health and latency into four DNSdist pools: Internal BIND,
 Cluster BIND, Blocky and Knot Resolver. Health shows the lowest

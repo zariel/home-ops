@@ -6,6 +6,7 @@ resources:
   - vmcluster.yaml
   - vlsingle.yaml
   - vmagent.yaml
+  - dns-metrics-write.yaml
   - vmalert.yaml
   - vmrules.yaml
   - pdb.yaml
