@@ -586,7 +586,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "min(label_replace((min(dnsdist_pool_active_servers{pool=\"bind\"} / dnsdist_pool_servers{pool=\"bind\"}) and on() (count(dnsdist_pool_active_servers{pool=\"bind\"}) == 3) and on() (sum(up{job=\"dnsdist\"}) == 3)), \"pool\", \"bind\", \"\", \"\") or label_replace((min(dnsdist_pool_active_servers{pool=\"k8s\"} / dnsdist_pool_servers{pool=\"k8s\"}) and on() (count(dnsdist_pool_active_servers{pool=\"k8s\"}) == 3) and on() (sum(up{job=\"dnsdist\"}) == 3)), \"pool\", \"k8s\", \"\", \"\") or label_replace((min(dnsdist_pool_active_servers{pool=\"blocky\"} / dnsdist_pool_servers{pool=\"blocky\"}) and on() (count(dnsdist_pool_active_servers{pool=\"blocky\"}) == 3) and on() (sum(up{job=\"dnsdist\"}) == 3)), \"pool\", \"blocky\", \"\", \"\") or label_replace((min(dnsdist_pool_active_servers{pool=\"cloudflare\"} / dnsdist_pool_servers{pool=\"cloudflare\"}) and on() (count(dnsdist_pool_active_servers{pool=\"cloudflare\"}) == 3) and on() (sum(up{job=\"dnsdist\"}) == 3)), \"pool\", \"cloudflare\", \"\", \"\")) and on() (count(label_replace((min(dnsdist_pool_active_servers{pool=\"bind\"} / dnsdist_pool_servers{pool=\"bind\"}) and on() (count(dnsdist_pool_active_servers{pool=\"bind\"}) == 3) and on() (sum(up{job=\"dnsdist\"}) == 3)), \"pool\", \"bind\", \"\", \"\") or label_replace((min(dnsdist_pool_active_servers{pool=\"k8s\"} / dnsdist_pool_servers{pool=\"k8s\"}) and on() (count(dnsdist_pool_active_servers{pool=\"k8s\"}) == 3) and on() (sum(up{job=\"dnsdist\"}) == 3)), \"pool\", \"k8s\", \"\", \"\") or label_replace((min(dnsdist_pool_active_servers{pool=\"blocky\"} / dnsdist_pool_servers{pool=\"blocky\"}) and on() (count(dnsdist_pool_active_servers{pool=\"blocky\"}) == 3) and on() (sum(up{job=\"dnsdist\"}) == 3)), \"pool\", \"blocky\", \"\", \"\") or label_replace((min(dnsdist_pool_active_servers{pool=\"cloudflare\"} / dnsdist_pool_servers{pool=\"cloudflare\"}) and on() (count(dnsdist_pool_active_servers{pool=\"cloudflare\"}) == 3) and on() (sum(up{job=\"dnsdist\"}) == 3)), \"pool\", \"cloudflare\", \"\", \"\")) == 4)",
+          "expr": "min(label_replace((min(dnsdist_pool_active_servers{pool=\"bind\"} / dnsdist_pool_servers{pool=\"bind\"}) and on() (count(dnsdist_pool_active_servers{pool=\"bind\"}) == 3) and on() (sum(up{job=\"dnsdist\"}) == 3)), \"pool\", \"bind\", \"\", \"\") or label_replace((min(dnsdist_pool_active_servers{pool=\"k8s\"} / dnsdist_pool_servers{pool=\"k8s\"}) and on() (count(dnsdist_pool_active_servers{pool=\"k8s\"}) == 3) and on() (sum(up{job=\"dnsdist\"}) == 3)), \"pool\", \"k8s\", \"\", \"\") or label_replace((min(dnsdist_pool_active_servers{pool=\"blocky\"} / dnsdist_pool_servers{pool=\"blocky\"}) and on() (count(dnsdist_pool_active_servers{pool=\"blocky\"}) == 3) and on() (sum(up{job=\"dnsdist\"}) == 3)), \"pool\", \"blocky\", \"\", \"\") or label_replace((min(dnsdist_pool_active_servers{pool=\"recursive\"} / dnsdist_pool_servers{pool=\"recursive\"}) and on() (count(dnsdist_pool_active_servers{pool=\"recursive\"}) == 3) and on() (sum(up{job=\"dnsdist\"}) == 3)), \"pool\", \"recursive\", \"\", \"\")) and on() (count(label_replace((min(dnsdist_pool_active_servers{pool=\"bind\"} / dnsdist_pool_servers{pool=\"bind\"}) and on() (count(dnsdist_pool_active_servers{pool=\"bind\"}) == 3) and on() (sum(up{job=\"dnsdist\"}) == 3)), \"pool\", \"bind\", \"\", \"\") or label_replace((min(dnsdist_pool_active_servers{pool=\"k8s\"} / dnsdist_pool_servers{pool=\"k8s\"}) and on() (count(dnsdist_pool_active_servers{pool=\"k8s\"}) == 3) and on() (sum(up{job=\"dnsdist\"}) == 3)), \"pool\", \"k8s\", \"\", \"\") or label_replace((min(dnsdist_pool_active_servers{pool=\"blocky\"} / dnsdist_pool_servers{pool=\"blocky\"}) and on() (count(dnsdist_pool_active_servers{pool=\"blocky\"}) == 3) and on() (sum(up{job=\"dnsdist\"}) == 3)), \"pool\", \"blocky\", \"\", \"\") or label_replace((min(dnsdist_pool_active_servers{pool=\"recursive\"} / dnsdist_pool_servers{pool=\"recursive\"}) and on() (count(dnsdist_pool_active_servers{pool=\"recursive\"}) == 3) and on() (sum(up{job=\"dnsdist\"}) == 3)), \"pool\", \"recursive\", \"\", \"\")) == 4)",
           "legendFormat": "{{instance}}",
           "datasource": {
             "type": "prometheus",
@@ -1185,8 +1185,8 @@
                 "id": "links",
                 "value": [
                   {
-                    "title": "Inspect Public resolvers backends",
-                    "url": "/d/c8a04601-b1d2-4085-9407-98ffadd0ab27?${__url_time_range}&var-host=%24__all&var-backend=%24__all&var-upstream=1%5B.%5D1%5B.%5D1%5B.%5D1%3A853%7C1%5B.%5D0%5B.%5D0%5B.%5D1%3A853"
+                    "title": "Inspect Knot Resolver backends",
+                    "url": "/d/c8a04601-b1d2-4085-9407-98ffadd0ab27?${__url_time_range}&var-host=%24__all&var-backend=%24__all&var-upstream=127%5B.%5D0%5B.%5D53%5B.%5D30%3A53"
                   }
                 ]
               }
@@ -1246,8 +1246,8 @@
         },
         {
           "refId": "D",
-          "expr": "min(dnsdist_pool_active_servers{pool=\"cloudflare\"} / dnsdist_pool_servers{pool=\"cloudflare\"}) and on() (count(dnsdist_pool_active_servers{pool=\"cloudflare\"}) == 3) and on() (sum(up{job=\"dnsdist\"}) == 3)",
-          "legendFormat": "Public resolvers",
+          "expr": "min(dnsdist_pool_active_servers{pool=\"recursive\"} / dnsdist_pool_servers{pool=\"recursive\"}) and on() (count(dnsdist_pool_active_servers{pool=\"recursive\"}) == 3) and on() (sum(up{job=\"dnsdist\"}) == 3)",
+          "legendFormat": "Knot Resolver",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
@@ -1274,8 +1274,8 @@
           "targetBlank": false
         },
         {
-          "title": "Public resolvers",
-          "url": "/d/c8a04601-b1d2-4085-9407-98ffadd0ab27?${__url_time_range}&var-host=%24__all&var-backend=%24__all&var-upstream=1%5B.%5D1%5B.%5D1%5B.%5D1%3A853%7C1%5B.%5D0%5B.%5D0%5B.%5D1%3A853",
+          "title": "Knot Resolver",
+          "url": "/d/c8a04601-b1d2-4085-9407-98ffadd0ab27?${__url_time_range}&var-host=%24__all&var-backend=%24__all&var-upstream=127%5B.%5D0%5B.%5D53%5B.%5D30%3A53",
           "targetBlank": false
         }
       ]
@@ -1405,8 +1405,8 @@
                 "id": "links",
                 "value": [
                   {
-                    "title": "Inspect Public resolvers backends",
-                    "url": "/d/c8a04601-b1d2-4085-9407-98ffadd0ab27?${__url_time_range}&var-host=%24__all&var-backend=%24__all&var-upstream=1%5B.%5D1%5B.%5D1%5B.%5D1%3A853%7C1%5B.%5D0%5B.%5D0%5B.%5D1%3A853"
+                    "title": "Inspect Knot Resolver backends",
+                    "url": "/d/c8a04601-b1d2-4085-9407-98ffadd0ab27?${__url_time_range}&var-host=%24__all&var-backend=%24__all&var-upstream=127%5B.%5D0%5B.%5D53%5B.%5D30%3A53"
                   }
                 ]
               }
@@ -1463,8 +1463,8 @@
         },
         {
           "refId": "D",
-          "expr": "max(dnsdist_server_latency{address=~\"1[.]1[.]1[.]1:853|1[.]0[.]0[.]1:853\"}) / 1000",
-          "legendFormat": "Public resolvers",
+          "expr": "max(dnsdist_server_latency{address=~\"127[.]0[.]53[.]30:53\"}) / 1000",
+          "legendFormat": "Knot Resolver",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
@@ -1989,7 +1989,7 @@
           },
           "options": {
             "mode": "markdown",
-            "content": "DNS VIP `10.254.253.53` \u2192 DNSdist on dns-1/2/3 \u2192 local BIND for local zones, cluster BIND for hosted zones, Blocky for trusted clients, or Cloudflare DoT for unfiltered clients.\n\nBlocky uses parallel DoT upstreams (Cloudflare, Google, Quad9); its exported metrics do not expose individual upstream health. DNSdist backend checks are lazy. VIP probes originate inside Kubernetes and do not test every client VLAN or the filtered client path. Local BIND and VIP routing state have logs and backend checks, not dedicated metrics. Missing telemetry is unknown.\n\nUpstream classes correspond to DNSdist pools: internal BIND (`bind`), cluster BIND (`k8s`), Blocky (`blocky`), and public Cloudflare resolvers (`cloudflare`). Class health uses the least healthy node, so a fault on one node is not averaged away. Click a class to inspect its backend members; Blocky\u2019s own resolver choices remain on the Blocky dashboard."
+            "content": "DNS VIP `10.254.253.53` \u2192 DNSdist on dns-1/2/3 \u2192 local BIND for local zones, cluster BIND for hosted zones, Blocky for trusted clients, or Knot Resolver for unfiltered clients.\n\nBlocky sends permitted queries to the same local Knot Resolver. DNSdist backend checks are lazy. VIP probes originate inside Kubernetes and do not test every client VLAN or the filtered client path. Local BIND and VIP routing state have logs and backend checks, not dedicated metrics. Missing telemetry is unknown.\n\nUpstream classes correspond to DNSdist pools: internal BIND (`bind`), cluster BIND (`k8s`), Blocky (`blocky`), and recursive Knot Resolver (`recursive`). Class health uses the least healthy node, so a fault on one node is not averaged away. Click a class to inspect its backend members; Blocky response reasons are on the Blocky dashboard."
           }
         }
       ],

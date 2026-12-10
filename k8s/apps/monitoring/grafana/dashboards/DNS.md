@@ -5,7 +5,7 @@ The DNS folder contains five dashboards after rollout:
 | Dashboard | Purpose |
 | --- | --- |
 | DNS / Overview | Answer checks, DNS node coverage, filtering traffic, backend health and routing logs |
-| Blocky / Overview | Node/client/outcome filters, query logs, list freshness and winning upstreams |
+| Blocky / Overview | Node/client/outcome filters, query logs, list freshness and upstream response reasons |
 | BIND9 / Overview | Separate internal-VM and cluster-managed DNS groups, with a planned gateway DHCP transfer section |
 | DNSdist / Overview | Node/upstream-class/backend filters, latency, errors, outstanding requests and separate pool caches |
 | External DNS / Overview | Controller freshness, desired/observed records, errors and runtime |
@@ -65,8 +65,8 @@ Git, and reverting the all-query forwarding change separately in nix-ops.
   Domain accepts a regular expression; expand a log entry for structured fields.
 - DNSdist backend status uses lazy health checks and may be stale on idle paths.
   Backend latency is milliseconds; overall average latency is microseconds.
-- Blocky's `reason` label identifies the winning DoT resolver. It does not expose
-  every parallel attempt or independent availability for all four upstreams.
+- Blocky's permitted public queries use the local Knot Resolver. DNSdist's
+  recursive backend checks cover the local resolver listener.
 - BIND serial spread must be read with zone observation counts: equal serials on
   two replicas do not prove a missing third replica is synchronized. Zone filters
   apply to serial panels; pod filters apply to traffic and logs.
@@ -163,10 +163,13 @@ runs. Visual screenshot validation remains unavailable as described above.
 
 ## Logical upstream drilldowns
 
+Knot Resolver metrics are exported through the existing node_exporter scrape
+on port 9100. The textfile timestamp for `knot-resolver.prom` indicates the
+last successful collection. The resolver management API stays on its Unix socket.
+
 The overview groups health and latency into four DNSdist pools: Internal BIND,
-Cluster BIND, Blocky and Public resolvers (Cloudflare). Health shows the lowest
-active-backend fraction across the three DNS nodes; a partially available public
-resolver pool is degraded. All three scrapes and pool observations must be present
+Cluster BIND, Blocky and Knot Resolver. Health shows the lowest
+active-backend fraction across the three DNS nodes. All three scrapes and pool observations must be present
 before a class can report healthy. Latency shows the worst observed backend in
 each class, so an unhealthy node is not hidden by averaging.
 

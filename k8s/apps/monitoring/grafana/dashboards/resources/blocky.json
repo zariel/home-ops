@@ -914,7 +914,7 @@
     {
       "id": 101,
       "title": "Answers by upstream",
-      "description": "Winning upstream responses; parallel requests that lose the race are not represented.",
+      "description": "Responses grouped by the reason reported by Blocky. Its DNS upstream is the local Knot Resolver.",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",

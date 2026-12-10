@@ -105,7 +105,7 @@
         "name": "upstream",
         "label": "Upstream class",
         "type": "custom",
-        "query": "All : .*,Internal BIND : 127[.]0[.]53[.]10:53,Cluster BIND : 10[.]45[.]0[.]55:53,Blocky : 127[.]0[.]53[.]20:53,Public resolvers : 1[.]1[.]1[.]1:853|1[.]0[.]0[.]1:853",
+        "query": "All : .*,Internal BIND : 127[.]0[.]53[.]10:53,Cluster BIND : 10[.]45[.]0[.]55:53,Blocky : 127[.]0[.]53[.]20:53,Knot Resolver : 127[.]0[.]53[.]30:53",
         "current": {
           "text": "All",
           "value": ".*"
@@ -132,8 +132,8 @@
             "selected": false
           },
           {
-            "text": "Public resolvers",
-            "value": "1[.]1[.]1[.]1:853|1[.]0[.]0[.]1:853",
+            "text": "Knot Resolver",
+            "value": "127[.]0[.]53[.]30:53",
             "selected": false
           }
         ],
