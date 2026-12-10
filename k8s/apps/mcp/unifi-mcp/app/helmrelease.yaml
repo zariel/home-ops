@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: ghcr.io/sirkirby/unifi-network-mcp
-              tag: 0.54.0@sha256:43184deecedad9fd2eb30798f0d588a8781bfbdfd071e7a9a9d55d9b42003553
+              tag: 0.57.0@sha256:b06eb5d3065c5c3d266920a5c32f3aa551974fe975a24cc7341caf4a0359e8e8
             ports:
               - name: http
                 containerPort: 3000
