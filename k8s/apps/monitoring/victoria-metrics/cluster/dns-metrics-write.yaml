@@ -21,6 +21,37 @@ spec:
   userSelector:
     matchLabels:
       cbannister.xyz/metrics-writer: dns
+  unauthorizedUserAccessSpec:
+    url_map:
+      - src_hosts:
+          - '10\.45\.0\.26(:8427)?'
+        src_paths:
+          - /api/v1/write
+        url_prefix: http://vminsert-victoria.monitoring.svc:8480/insert/0/prometheus
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dns-metrics-write
+  namespace: monitoring
+  annotations:
+    lbipam.cilium.io/ips: 10.45.0.26
+    service.cilium.io/type: LoadBalancer
+spec:
+  type: LoadBalancer
+  allocateLoadBalancerNodePorts: false
+  externalTrafficPolicy: Local
+  loadBalancerSourceRanges:
+    - 10.254.53.0/32
+    - 10.254.53.2/32
+    - 10.254.53.4/32
+  selector:
+    app.kubernetes.io/name: vmauth
+    app.kubernetes.io/instance: dns-metrics-write
+  ports:
+    - name: http
+      port: 8427
+      targetPort: http
 ---
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMUser
@@ -77,6 +108,14 @@ spec:
     matchLabels:
       cbannister.xyz/metrics-writer: dns
   ingress:
+    - fromCIDR:
+        - 10.254.53.0/32
+        - 10.254.53.2/32
+        - 10.254.53.4/32
+      toPorts:
+        - ports:
+            - port: "8427"
+              protocol: TCP
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: network
