@@ -46,7 +46,7 @@ metadata:
   namespace: default
 spec:
   dependsOn:
-    - name: pocket-id-instance
+    - name: pocket-id
       namespace: default
   interval: 1h
   path: ./k8s/apps/default/speedtest-tracker/oidc

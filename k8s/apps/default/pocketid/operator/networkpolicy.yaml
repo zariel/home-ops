@@ -3,37 +3,39 @@
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: pocket-id
+  name: pocket-id-operator
   namespace: default
 spec:
   # Pod labels select the shared policies listed in k8s/README.md. Each
   # direction has its own rule, so removing a label cannot open the workload.
+  # The operator manages Pocket ID through its Service on port 1411.
   enableDefaultDeny:
     ingress: true
     egress: true
   endpointSelector:
     matchLabels:
-      app.kubernetes.io/name: pocket-id
+      app.kubernetes.io/name: pocket-id-operator
   ingress:
-    # The external gateway serves the public route and exchanges
-    # SecurityPolicy OIDC tokens directly.
-    - fromEndpoints:
-        - matchLabels:
-            io.kubernetes.pod.namespace: network
-            app.kubernetes.io/name: envoy
-            gateway.envoyproxy.io/owning-gateway-name: external
-            gateway.envoyproxy.io/owning-gateway-namespace: network
+    - fromEntities:
+        - host
       toPorts:
         - ports:
-            - port: "1411"
+            - port: "8081"
               protocol: TCP
   egress:
-    # Login codes and notifications go out through the cluster mail relay.
+    - toEntities:
+        - kube-apiserver
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
     - toEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: default
-            app.kubernetes.io/name: smtp-relay
+            app.kubernetes.io/name: pocket-id
       toPorts:
         - ports:
-            - port: "587"
+            - port: "1411"
               protocol: TCP

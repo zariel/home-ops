@@ -9,7 +9,7 @@ spec:
     - group: ""
       kind: Service
       name: pocket-id
-      sectionName: https
+      sectionName: http
   validation:
     hostname: pocket-id.default.svc.cluster.local
     caCertificateRefs:

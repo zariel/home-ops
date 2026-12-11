@@ -18,7 +18,7 @@ spec:
       namespace: volsync-system
     - name: envoy-gateway-operator
       namespace: network
-    - name: pocket-id-instance
+    - name: pocket-id
       namespace: default
   interval: 1h
   path: ./k8s/apps/mcp/home-assistant-mcp/app

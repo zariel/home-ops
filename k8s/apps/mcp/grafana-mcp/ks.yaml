@@ -9,7 +9,7 @@ spec:
   components:
     - ../../../../components/mcp-auth
   dependsOn:
-    - name: pocket-id-instance
+    - name: pocket-id
       namespace: default
     - name: envoy-gateway-operator
       namespace: network
