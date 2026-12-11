@@ -87,13 +87,28 @@ spec:
         - ports:
             - port: "8427"
               protocol: TCP
-    - fromEntities:
-        - host
-      toPorts:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: vmagent
+      toPorts: &scrape
         - ports:
             - port: "8427"
               protocol: TCP
+            - port: "8435"
+              protocol: TCP
+    - fromEntities:
+        - host
+      toPorts: *scrape
   egress:
+    # The init container and config reloader read the generated config Secret.
+    - toEntities:
+        - kube-apiserver
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
     - toEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: kube-system
