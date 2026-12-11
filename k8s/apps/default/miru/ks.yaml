@@ -9,7 +9,7 @@ spec:
   path: ./k8s/apps/default/miru/app
   dependsOn:
     - name: common
-    - name: pocket-id-instance
+    - name: pocket-id
     - name: rook-ceph-cluster
       namespace: rook-ceph
     - name: volsync

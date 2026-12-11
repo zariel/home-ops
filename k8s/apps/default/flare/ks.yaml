@@ -49,7 +49,7 @@ metadata:
   namespace: default
 spec:
   dependsOn:
-    - name: pocket-id-instance
+    - name: pocket-id
   interval: 1h
   path: ./k8s/apps/default/flare/oidc
   prune: true

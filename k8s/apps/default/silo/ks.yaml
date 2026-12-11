@@ -45,7 +45,7 @@ spec:
   dependsOn:
     - name: onepassword-store
       namespace: external-secrets
-    - name: pocket-id-instance
+    - name: pocket-id
   interval: 1h
   path: ./k8s/apps/default/silo/oidc
   prune: true

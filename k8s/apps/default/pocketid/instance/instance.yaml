@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/pocketid.internal/pocketidinstance_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDInstance
+metadata:
+  name: pocket-id
+  namespace: default
+  labels:
+    pocketid.internal/instance: pocket-id
+  annotations:
+    # spec.external is immutable, so moving to a managed instance recreates it.
+    kustomize.toolkit.fluxcd.io/force: enabled
+spec:
+  appUrl: https://id.cbannister.xyz
+  timezone: Europe/London
+  encryptionKey:
+    valueFrom:
+      secretKeyRef:
+        name: pocket-id
+        key: ENCRYPTION_KEY
+  # The claim is owned by the VolSync component, so backups and restores keep working.
+  persistence:
+    enabled: true
+    existingClaim: pocket-id
+    extraVolumeMounts:
+      - name: cluster-ca
+        mountPath: /etc/ssl/cluster-ca
+        readOnly: true
+  tls:
+    secretRef:
+      name: pocket-id-tls
+  trustedProxies:
+    enabled: true
+    cidrs:
+      - 172.20.0.0/16
+  env:
+    # Trust the cluster CA beside the system roots, for the mail relay.
+    - name: SSL_CERT_DIR
+      value: /etc/ssl/certs:/etc/ssl/cluster-ca
+  # These labels reach the pod, workload and Service: the pod labels select
+  # the shared network policies in k8s/README.md, and the Service label admits
+  # the external gateway.
+  labels:
+    cbannister.xyz/egress: internet
+    cbannister.xyz/ingress: internal-gateway
+    cbannister.xyz/external-backend: "true"
+  # The existing data belongs to this user; the operator's default is 65534.
+  podSecurityContext:
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+  resources:
+    requests:
+      cpu: 10m
+  podTemplate:
+    spec:
+      automountServiceAccountToken: false
+      volumes:
+        - name: cluster-ca
+          configMap:
+            name: cluster-ca.crt

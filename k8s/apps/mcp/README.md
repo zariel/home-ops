@@ -27,7 +27,7 @@ spec:
   dependsOn:
     - name: envoy-gateway-operator
       namespace: network
-    - name: pocket-id-instance
+    - name: pocket-id
       namespace: default
   postBuild:
     substitute:

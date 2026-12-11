@@ -3,6 +3,27 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
+  name: pocket-id-operator
+  namespace: default
+spec:
+  interval: 1h
+  path: ./k8s/apps/default/pocketid/operator
+  prune: true
+  retryInterval: 2m
+  sourceRef:
+    kind: GitRepository
+    name: home-kubernetes
+    namespace: flux-system
+  targetNamespace: default
+  timeout: 5m
+  wait: true
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  # This Kustomization owns the data claim through the VolSync component, so
+  # renaming it would prune the claim.
   name: &app pocket-id
   namespace: &namespace default
 spec:
@@ -10,6 +31,7 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   dependsOn:
+    - name: pocket-id-operator
     - name: cert-manager-issuers
       namespace: cert-manager
     - name: cluster-ca-bundle
@@ -24,7 +46,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
-  path: ./k8s/apps/default/pocket-id/app
+  path: ./k8s/apps/default/pocketid/instance
   prune: true
   retryInterval: 2m
   sourceRef:
@@ -32,36 +54,5 @@ spec:
     name: home-kubernetes
     namespace: flux-system
   targetNamespace: *namespace
-  timeout: 5m
-  healthChecks:
-    - apiVersion: cert-manager.io/v1
-      kind: Certificate
-      name: pocket-id
-      namespace: *namespace
-    - apiVersion: apps/v1
-      kind: Deployment
-      name: pocket-id
-      namespace: *namespace
-  wait: false
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
-  name: pocket-id-instance
-  namespace: default
-spec:
-  dependsOn:
-    - name: pocket-id-operator
-    - name: pocket-id
-  interval: 1h
-  path: ./k8s/apps/default/pocket-id/instance
-  prune: true
-  retryInterval: 2m
-  sourceRef:
-    kind: GitRepository
-    name: home-kubernetes
-    namespace: flux-system
-  targetNamespace: default
-  timeout: 5m
+  timeout: 10m
   wait: true
