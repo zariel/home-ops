@@ -126,16 +126,6 @@ spec:
       controlPlane: true
       management:
         address: 10.254.1.3
-      kernel:
-        # A node-level command line replaces the defaults.
-        commandLine:
-          - init_on_alloc=0
-          - init_on_free=0
-          - intel_iommu=on
-          - iommu=pt
-          - mitigations=off
-          - apparmor=0
-          - security=none
       kubernetes:
         address: 10.254.1.3
       install:
@@ -149,7 +139,6 @@ spec:
                 byID: /dev/disk/by-id/nvme-eui.343335304ea058240025384100000001
             wipe: true
       hostConfiguration:
-        maskedUnits: []
         fileSets:
           addresses:
             files:

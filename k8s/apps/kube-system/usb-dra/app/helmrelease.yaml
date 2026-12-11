@@ -33,8 +33,14 @@ spec:
       cdiRoot: /run/cdi
       include:
         - "303a:831a"
+        - "0e8d:c616"
     deviceClasses:
       zbt-2:
         vendor: "303a"
         products:
           - "831a"
+      # k8s-1's MediaTek MT7922 Bluetooth controller.
+      mt7922-bt:
+        vendor: "0e8d"
+        products:
+          - "c616"
