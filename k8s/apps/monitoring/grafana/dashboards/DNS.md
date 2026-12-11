@@ -165,8 +165,9 @@ runs. Visual screenshot validation remains unavailable as described above.
 ## Logical upstream drilldowns
 
 Node-local vmagent scrapes Blocky, DNSdist, node_exporter and Knot Resolver,
-then remote-writes to VictoriaMetrics through the internal HTTPS gateway. The
-existing exporter job and instance labels stay the same. Use
+then remote-writes to VictoriaMetrics through the source-restricted VMAuth VIP
+at `10.45.0.26:8427`. The existing exporter job and instance labels stay the
+same. Use
 `up{job="knot-resolver"}` for scrape health and
 `resolver_request_total{job="knot-resolver"}` for resolver traffic. The
 DNSNodeMetricsMissing alert detects a node that stops sending samples.

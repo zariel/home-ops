@@ -18,9 +18,6 @@ spec:
       env:
         - name: TZ
           value: Europe/London
-  userSelector:
-    matchLabels:
-      cbannister.xyz/metrics-writer: dns
   unauthorizedUserAccessSpec:
     url_map:
       - src_hosts:
@@ -53,48 +50,6 @@ spec:
       port: 8427
       targetPort: http
 ---
-apiVersion: operator.victoriametrics.com/v1beta1
-kind: VMUser
-metadata:
-  name: dns-metrics-writer
-  namespace: monitoring
-  labels:
-    cbannister.xyz/metrics-writer: dns
-spec:
-  username: dns-metrics-writer
-  generatePassword: true
-  targetRefs:
-    - crd:
-        kind: VMCluster/vminsert
-        name: victoria
-        namespace: monitoring
-      target_path_suffix: /insert/0/prometheus
-      paths:
-        - /api/v1/write
----
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: dns-metrics-write
-  namespace: monitoring
-spec:
-  hostnames:
-    - metrics-write.cbannister.xyz
-  parentRefs:
-    - name: internal-cbannister-xyz
-      namespace: network
-      kind: ListenerSet
-      sectionName: https
-  rules:
-    - matches:
-        - method: POST
-          path:
-            type: Exact
-            value: /api/v1/write
-      backendRefs:
-        - name: vmauth-dns-metrics-write
-          port: 8427
----
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -112,16 +67,6 @@ spec:
         - 10.254.53.0/32
         - 10.254.53.2/32
         - 10.254.53.4/32
-      toPorts:
-        - ports:
-            - port: "8427"
-              protocol: TCP
-    - fromEndpoints:
-        - matchLabels:
-            io.kubernetes.pod.namespace: network
-            app.kubernetes.io/name: envoy
-            gateway.envoyproxy.io/owning-gateway-name: internal
-            gateway.envoyproxy.io/owning-gateway-namespace: network
       toPorts:
         - ports:
             - port: "8427"
