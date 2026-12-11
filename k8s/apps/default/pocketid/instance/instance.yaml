@@ -6,9 +6,6 @@ metadata:
   namespace: default
   labels:
     pocketid.internal/instance: pocket-id
-  annotations:
-    # spec.external is immutable, so moving to a managed instance recreates it.
-    kustomize.toolkit.fluxcd.io/force: enabled
 spec:
   appUrl: https://id.cbannister.xyz
   timezone: Europe/London
