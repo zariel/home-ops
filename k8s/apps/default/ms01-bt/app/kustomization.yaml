@@ -6,3 +6,5 @@ resources:
   - ./deployment.yaml
   - ./resourceclaimtemplate.yaml
   - ./networkpolicy.yaml
+  - ./secrets.yaml
+  - ./service.yaml

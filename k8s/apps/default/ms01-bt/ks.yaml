@@ -12,6 +12,8 @@ spec:
   dependsOn:
     - name: usb-dra
       namespace: kube-system
+    - name: onepassword-store
+      namespace: external-secrets
   healthChecks:
     - apiVersion: apps/v1
       kind: Deployment

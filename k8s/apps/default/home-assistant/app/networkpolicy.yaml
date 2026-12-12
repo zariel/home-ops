@@ -47,6 +47,15 @@ spec:
         - ports:
             - port: "5580"
               protocol: TCP
+    # The Bluetooth proxy, through ESPHome's API.
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: default
+            app.kubernetes.io/name: ms01-bt
+      toPorts:
+        - ports:
+            - port: "6053"
+              protocol: TCP
     - toEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: default

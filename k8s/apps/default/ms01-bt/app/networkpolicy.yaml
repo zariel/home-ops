@@ -6,7 +6,7 @@ metadata:
   name: ms01-bt
   namespace: default
 spec:
-  # The proxy dials matterjs-server and accepts no connections.
+  # The proxy dials matterjs-server and serves ESPHome's API to Home Assistant.
   enableDefaultDeny:
     ingress: true
     egress: true
@@ -14,7 +14,14 @@ spec:
     matchLabels:
       app.kubernetes.io/name: ms01-bt
   ingress:
-    - {}
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: default
+            app.kubernetes.io/name: home-assistant
+      toPorts:
+        - ports:
+            - port: "6053"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:
