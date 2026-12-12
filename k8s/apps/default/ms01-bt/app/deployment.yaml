@@ -17,11 +17,8 @@ spec:
       labels:
         app.kubernetes.io/name: ms01-bt
     spec:
-      # Matter BLE proxy for matterjs-server, on the node's MT7922 Bluetooth
-      # controller. k8s-0 and k8s-2 publish the same controller, but Bluetooth
-      # is disabled in their firmware settings and they are untested.
-      nodeSelector:
-        kubernetes.io/hostname: k8s-1
+      # Matter BLE proxy for matterjs-server. Every node has an MT7922
+      # controller, and the claim places the pod on a node with a free one.
       automountServiceAccountToken: false
       enableServiceLinks: false
       resourceClaims:
