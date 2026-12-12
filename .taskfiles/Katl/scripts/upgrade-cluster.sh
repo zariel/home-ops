@@ -209,7 +209,11 @@ switch_primary() {
 
 # Validate every upgrade while all nodes and workloads are still available.
 # Kubernetes create is atomic across clients; never steal a lock based on age.
-read -r run_id </proc/sys/kernel/random/uuid
+if [[ -r /proc/sys/kernel/random/uuid ]]; then
+  read -r run_id </proc/sys/kernel/random/uuid
+else
+  run_id=$(uuidgen)
+fi
 if ! lock_uid=$(kubectl_retry -n "$lock_namespace" create configmap "$lock_name" \
   --from-literal="holder=${USER:-operator}@$(hostname):$$" --from-literal="version=$version" \
   --from-literal="run-id=$run_id" -o 'jsonpath={.metadata.uid}') || [[ -z $lock_uid ]]; then
