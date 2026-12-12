@@ -1,0 +1,12 @@
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  name: ms01-bt-controller
+spec:
+  spec:
+    devices:
+      requests:
+        - name: controller
+          exactly:
+            deviceClassName: mt7922-bt.usb.jacaudi.dev

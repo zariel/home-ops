@@ -24,5 +24,14 @@ spec:
         - ports:
             - port: "5580"
               protocol: TCP
+    # The BLE proxy, on its /ble WebSocket.
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: default
+            app.kubernetes.io/name: ms01-bt
+      toPorts:
+        - ports:
+            - port: "5580"
+              protocol: TCP
   egress:
     - {}

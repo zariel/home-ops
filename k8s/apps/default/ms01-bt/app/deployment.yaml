@@ -1,0 +1,59 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/apps/deployment_v1.json
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ms01-bt
+spec:
+  replicas: 1
+  # The controller is claimed by one pod at a time.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ms01-bt
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ms01-bt
+    spec:
+      # Matter BLE proxy for matterjs-server, on the node's MT7922 Bluetooth
+      # controller. k8s-0 and k8s-2 publish the same controller, but Bluetooth
+      # is disabled in their firmware settings and they are untested.
+      nodeSelector:
+        kubernetes.io/hostname: k8s-1
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      resourceClaims:
+        - name: controller
+          resourceClaimTemplateName: ms01-bt-controller
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        # usb-dra's device node keeps the host's root:root 0664, and containerd
+        # does not reassign CDI devices to the pod's user.
+        supplementalGroups: [0]
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: ms01-bt
+          image: ghcr.io/zariel/ms01-bt:0.1.0@sha256:3710bea9be2ad0d6c956e369fb247c8ed87693bfdead3c66460293ad70548a8d
+          args:
+            - ws://matter-server.default.svc.cluster.local/ble
+          env:
+            - name: TZ
+              value: Europe/London
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 5m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+            claims:
+              - name: controller
