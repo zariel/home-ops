@@ -1,0 +1,9 @@
+[Match]
+Name=vx40
+
+[Link]
+RequiredForOnline=no
+
+[Network]
+LinkLocalAddressing=no
+IPv6AcceptRA=no

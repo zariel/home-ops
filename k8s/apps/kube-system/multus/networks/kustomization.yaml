@@ -6,3 +6,6 @@ resources:
   - iot.yaml
   - thread-infra.yaml
   - matter-controllers.yaml
+  - iot-vxlan.yaml
+  - thread-infra-vxlan.yaml
+  - matter-controllers-vxlan.yaml
