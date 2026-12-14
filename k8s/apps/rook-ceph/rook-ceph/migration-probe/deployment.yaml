@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: ceph-migration-probe
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: ceph-migration-probe
