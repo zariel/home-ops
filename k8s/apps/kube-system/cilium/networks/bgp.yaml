@@ -42,11 +42,6 @@ spec:
     - name: upstream
       localASN: 65100
       peers:
-        - name: default-gateway
-          peerASN: 65001
-          peerAddress: "10.254.1.2"
-          peerConfigRef:
-            name: upstream
         - name: local-bird
           peerASN: 65100
           peerAddress: "169.254.100.1"
