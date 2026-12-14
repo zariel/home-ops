@@ -20,7 +20,7 @@ CoreDNS `172.21.0.10`, and API name `k8s.cbannister.casa:6443` are retained.
 The shared `host` file set includes `files` recursively. Relative paths become
 paths under `/etc`, so adding a shared native file or drop-in does not need
 another mapping in `cluster.yaml`. Keep only configuration inputs in this
-directory. Each node's `addresses` set keeps its three small address and route drop-ins inline
+directory. Each node's `addresses` set keeps its node-specific addresses and routing configuration inline
 using `files[].content`, alongside the rest of that node's configuration.
 
 All nodes inherit `kubelet.yaml` from `spec.defaults.kubernetes.kubelet`.
@@ -33,6 +33,21 @@ addresses, not the interfaces inside the management VRF. The ConnectX link files
 match the PCI slots implied by the existing predictable interface names; verify
 those slots and the generated names from the installer before committing to a
 bare-metal install.
+
+Katl installs the BIRD system extension on the next boot after applying the
+configuration. Each node has a unique `node-id` dummy address
+(`10.254.254.128/32` through `.130/32` in node order) and the same
+`169.254.100.1/32` on the `bird-peer` dummy. BIRD listens on that address
+on TCP 179 for passive iBGP in AS 65100 from the local node identity.
+Cilium sources iBGP from `node-id` and supplies the local pod prefix and the
+LoadBalancer host routes it is eligible to advertise. BIRD exports those
+routes to beefchunk in AS 65001 using the transit address as the next hop.
+Cilium and the host retain forwarding ownership, with no BIRD kernel protocol.
+
+For a rolling handoff, remove one node's direct beefchunk peer through Flux
+and apply the Katl configuration to that node with `--mode live`. Check both
+BGP sessions, beefchunk's accepted routes for the node, and API VIP reachability
+before proceeding to the next node.
 
 TCP congestion control follows the route. The per-node drop-ins send
 `10.0.0.0/8` and `172.16.0.0/12` through the node's transit gateway and define

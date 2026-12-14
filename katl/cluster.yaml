@@ -13,6 +13,22 @@ spec:
       configFile: kubeadm.yaml
       patchesDir: kubeadm-patches
   defaults:
+    systemExtensions:
+      - bundle: ghcr.io/katl-dev/katl/extensions/bird:v3.4.0-katl.9@sha256:d8275987fc71a7faaf9e69e4c6795e9e1069cecae796de31a1d5955a7caaa32a
+        configuration:
+          files:
+            - path: /etc/bird.conf
+              source: bird.conf
+        units:
+          - name: bird.service
+            enable: true
+            dropIns:
+              - name: 10-bgp.conf
+                content: |
+                  [Service]
+                  AmbientCapabilities=CAP_NET_BIND_SERVICE
+                  ExecStartPre=/usr/lib/systemd/systemd-networkd-wait-online --interface=node-id:routable --ipv4 --timeout=30
+                  ExecStartPre=/usr/bin/bird -p -c /etc/bird.conf
     access:
       ssh:
         authorizedKeys:
@@ -85,7 +101,20 @@ spec:
       hostConfiguration:
         fileSets:
           addresses:
+            onChange:
+              systemd:
+                - unit: bird.service
+                  action: reload
             files:
+              - path: /etc/systemd/network/30-node-id.network.d/50-address.conf
+                content: |
+                  [Network]
+                  Address=10.254.254.128/32
+              - path: /etc/bird-node.conf
+                content: |
+                  define NODE_ID = 10.254.254.128;
+                  define TRANSIT_LOCAL = 10.254.1.1;
+                  define TRANSIT_PEER = 10.254.1.0;
               - path: /etc/systemd/network/20-bond0.network.d/50-address.conf
                 content: |
                   [Network]
@@ -141,7 +170,20 @@ spec:
       hostConfiguration:
         fileSets:
           addresses:
+            onChange:
+              systemd:
+                - unit: bird.service
+                  action: reload
             files:
+              - path: /etc/systemd/network/30-node-id.network.d/50-address.conf
+                content: |
+                  [Network]
+                  Address=10.254.254.129/32
+              - path: /etc/bird-node.conf
+                content: |
+                  define NODE_ID = 10.254.254.129;
+                  define TRANSIT_LOCAL = 10.254.1.3;
+                  define TRANSIT_PEER = 10.254.1.2;
               - path: /etc/systemd/network/20-bond0.network.d/50-address.conf
                 content: |
                   [Network]
@@ -197,7 +239,20 @@ spec:
       hostConfiguration:
         fileSets:
           addresses:
+            onChange:
+              systemd:
+                - unit: bird.service
+                  action: reload
             files:
+              - path: /etc/systemd/network/30-node-id.network.d/50-address.conf
+                content: |
+                  [Network]
+                  Address=10.254.254.130/32
+              - path: /etc/bird-node.conf
+                content: |
+                  define NODE_ID = 10.254.254.130;
+                  define TRANSIT_LOCAL = 10.254.1.5;
+                  define TRANSIT_PEER = 10.254.1.4;
               - path: /etc/systemd/network/20-bond0.network.d/50-address.conf
                 content: |
                   [Network]

@@ -1,0 +1,9 @@
+[Match]
+Name=node-id
+
+[Link]
+RequiredForOnline=no
+
+[Network]
+LinkLocalAddressing=no
+IPv6AcceptRA=no
