@@ -80,7 +80,7 @@ spec:
   grafanaCom:
     # renovate: depName="VictoriaLogs - single-node"
     id: 22084
-    revision: 12
+    revision: 13
   variables:
     - name: DS_PROMETHEUS
       value: victoriametrics
