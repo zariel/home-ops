@@ -23,7 +23,11 @@ EOF
 cat >"$test_dir/bin/katlctl" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
-if [[ ${*: -1} == --plan ]]; then
+if [[ $2 == reboot ]]; then
+  [[ $# == 6 && $4 == --config && $5 == */katl/cluster.yaml && $6 == --timeout=30m ]]
+  echo "reboot $3" >>"$TEST_DIR/actions"
+  [[ ! -e $TEST_DIR/reboot-fail ]] || exit 1
+elif [[ ${*: -1} == --plan ]]; then
   echo "plan $3" >>"$TEST_DIR/actions"
   [[ ! -e $TEST_DIR/reject-plan ]] || exit 1
 else
@@ -118,11 +122,16 @@ case "$*" in
     echo '{"items":[{"metadata":{"namespace":"db","name":"db"},"spec":{"instances":1},"status":{"phase":"Cluster in healthy state","readyInstances":1,"instancesStatus":{"healthy":["db-1"]},"currentPrimary":"db-1","targetPrimary":"db-1","conditions":[{"type":"Ready","status":"True"}]}}]}'
     ;;
   'get backups.postgresql.cnpg.io -A -o json') echo '{"items":[]}' ;;
-  '-n db exec db-1 -c postgres -- psql '*) echo '' ;;
+  '-n db exec db-1 -c postgres -- psql '*)
+    if [[ -e $TEST_DIR/trace-restart ]]; then echo 'health checked' >>"$TEST_DIR/actions"; fi
+    echo ''
+    ;;
   '-n db get pods -l cnpg.io/cluster=db -o json')
     echo '{"items":[{"metadata":{"name":"db-1"},"spec":{"nodeName":"database-worker"}}]}'
     ;;
-  'wait '*) ;;
+  'wait '*)
+    if [[ -e $TEST_DIR/trace-restart ]]; then echo "kubectl $*" >>"$TEST_DIR/actions"; fi
+    ;;
   'apply -f -')
     payload=$("$TEST_YQ" -o=json -I=0 '.' | jq -s .)
     jq -e 'length == 1 and all(.[];
@@ -193,7 +202,7 @@ reset_run() {
 }
 
 expect_failure() {
-  if bash "$root/.taskfiles/Katl/scripts/upgrade-cluster.sh" "${1:-2026.10.1}"; then
+  if bash "$root/.taskfiles/Katl/scripts/upgrade-cluster.sh" --version "${1:-2026.10.1}"; then
     echo 'Expected the upgrade to fail' >&2
     exit 1
   fi
@@ -211,14 +220,14 @@ done
 reset_run
 
 # No-op runs may take the lock, but must not create or extend a silence.
-bash "$root/.taskfiles/Katl/scripts/upgrade-cluster.sh" 2026.10.1
+bash "$root/.taskfiles/Katl/scripts/upgrade-cluster.sh" --version 2026.10.1
 printf '%s\n' 'lock acquire' 'lock release' >"$test_dir/noop"
 diff -u "$test_dir/noop" "$test_dir/actions"
 
 # A different release sharing the target prefix must still upgrade exactly once.
 reset_run
 echo 2026.10.10 >"$test_dir/version-k8s-1"
-bash "$root/.taskfiles/Katl/scripts/upgrade-cluster.sh" 2026.10.1
+bash "$root/.taskfiles/Katl/scripts/upgrade-cluster.sh" --version 2026.10.1
 cat >"$test_dir/expected" <<'EOF'
 lock acquire
 plan k8s-1
@@ -233,13 +242,13 @@ EOF
 diff -u "$test_dir/expected" "$test_dir/actions"
 cp "$test_dir/silence" "$test_dir/prior-silence"
 reset_run
-bash "$root/.taskfiles/Katl/scripts/upgrade-cluster.sh" 2026.10.1
+bash "$root/.taskfiles/Katl/scripts/upgrade-cluster.sh" --version 2026.10.1
 diff -u "$test_dir/noop" "$test_dir/actions"
 cmp "$test_dir/prior-silence" "$test_dir/silence"
 
 # A subsequent upgrade train renews the same resource for all three nodes.
 reset_run
-bash "$root/.taskfiles/Katl/scripts/upgrade-cluster.sh" 2026.10.2
+bash "$root/.taskfiles/Katl/scripts/upgrade-cluster.sh" --version 2026.10.2
 assert_count 3 '^plan '
 assert_count 3 '^upgrade '
 assert_count 6 '^silence apply 120$'
@@ -262,7 +271,7 @@ jq '.[0].metadata.annotations["valid-until"] = (now - 3600 | strftime("%Y-%m-%dT
 mv "$test_dir/expired" "$test_dir/silence"
 echo 2026.10.1 >"$test_dir/version-k8s-1"
 reset_run
-bash "$root/.taskfiles/Katl/scripts/upgrade-cluster.sh" 2026.10.2
+bash "$root/.taskfiles/Katl/scripts/upgrade-cluster.sh" --version 2026.10.2
 assert_count 1 '^plan k8s-1$'
 assert_count 1 '^upgrade k8s-1$'
 assert_count 0 '^silence delete$'
@@ -290,7 +299,7 @@ reset_run
 touch "$test_dir/allow-retries" "$test_dir/lost-create-response" "$test_dir/lost-delete-response" \
   "$test_dir/retry-apply" "$test_dir/retry-uncordon"
 echo 2026.10.10 >"$test_dir/version-k8s-1"
-bash "$root/.taskfiles/Katl/scripts/upgrade-cluster.sh" 2026.10.2
+bash "$root/.taskfiles/Katl/scripts/upgrade-cluster.sh" --version 2026.10.2
 assert_count 1 '^lock acquire$'
 assert_count 1 '^lock release$'
 assert_count 1 '^upgrade k8s-1$'
@@ -351,7 +360,7 @@ rm "$test_dir/upgrade-fail"
 touch "$test_dir/interrupt"
 reset_run
 result=0
-bash "$root/.taskfiles/Katl/scripts/upgrade-cluster.sh" 2026.10.1 || result=$?
+bash "$root/.taskfiles/Katl/scripts/upgrade-cluster.sh" --version 2026.10.1 || result=$?
 test "$result" -eq 143
 diff -u "$test_dir/expected" "$test_dir/actions"
 rm "$test_dir/interrupt"
@@ -388,7 +397,7 @@ reset_run
 echo 2026.10.10 >"$test_dir/version-k8s-1"
 touch "$test_dir/block-upgrade"
 mkfifo "$test_dir/upgrade-gate"
-bash "$root/.taskfiles/Katl/scripts/upgrade-cluster.sh" 2026.10.1 &
+bash "$root/.taskfiles/Katl/scripts/upgrade-cluster.sh" --version 2026.10.1 &
 first_run=$!
 for ((attempt = 0; attempt < 200; attempt++)); do
   [[ ! -e $test_dir/upgrade-started ]] || break
@@ -402,4 +411,38 @@ cmp "$test_dir/actions" "$test_dir/first-actions"
 cmp "$test_dir/silence" "$test_dir/prior-silence"
 echo continue >"$test_dir/upgrade-gate"
 wait "$first_run"
+test ! -d "$test_dir/lock"
+
+# Restart every configured node and complete recovery before the next drain.
+reset_run
+touch "$test_dir/trace-restart"
+bash "$root/.taskfiles/Katl/scripts/upgrade-cluster.sh" --restart
+{
+  echo 'lock acquire'
+  for node in k8s-0 k8s-1 k8s-2; do
+    echo "kubectl wait node/$node --for=condition=Ready --timeout=30s"
+  done
+  echo 'health checked'
+  for node in k8s-0 k8s-1 k8s-2; do
+    printf '%s\n' 'health checked' 'silence apply 120' 'silence apply 120' \
+      "kubectl drain $node --ignore-daemonsets --delete-emptydir-data --force --timeout=20m" \
+      "reboot $node" "kubectl uncordon $node" \
+      "kubectl wait node/$node --for=condition=Ready --timeout=15m" 'health checked'
+  done
+  printf '%s\n' 'silence apply 20' 'lock release'
+} >"$test_dir/expected"
+diff -u "$test_dir/expected" "$test_dir/actions"
+
+# A failed reboot leaves its node cordoned and stops the rolling restart.
+reset_run
+touch "$test_dir/reboot-fail"
+if bash "$root/.taskfiles/Katl/scripts/upgrade-cluster.sh" --restart; then
+  echo 'Expected the restart to fail' >&2
+  exit 1
+fi
+assert_count 1 '^kubectl drain k8s-0 '
+assert_count 1 '^reboot k8s-0$'
+assert_count 1 '^reboot '
+assert_count 0 '^kubectl uncordon '
+assert_count 1 '^silence delete$'
 test ! -d "$test_dir/lock"

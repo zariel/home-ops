@@ -61,7 +61,10 @@ tasks:
     desc: Upgrade each node to a specified Katl release with Ceph and CNPG recovery gates
     requires:
       vars: [version]
-    cmd: bash '{{.ROOT_DIR}}/.taskfiles/Katl/scripts/upgrade-cluster.sh' '{{.version}}'
+    cmd: bash '{{.ROOT_DIR}}/.taskfiles/Katl/scripts/upgrade-cluster.sh' --version '{{.version}}'
+  cluster:restart:
+    desc: Restart each node in turn with Ceph and CNPG recovery gates
+    cmd: bash '{{.ROOT_DIR}}/.taskfiles/Katl/scripts/upgrade-cluster.sh' --restart
   kubernetes:upgrade:
     desc: Upgrade Kubernetes to the version in cluster.yaml
     cmd: '{{.KATLCTL}} kubernetes upgrade --config {{.CONFIG}} {{.CLI_ARGS}}'

@@ -4,17 +4,24 @@ set -euo pipefail
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)
 katlctl=katlctl
 config="$root/katl/cluster.yaml"
-version=${1:-}
+operation=${1:-}
+version=${2:-}
 silences="$root/.taskfiles/Katl/silences.yaml"
 silences_applied=false
 lock_name=katl-upgrade-lock
 lock_namespace=monitoring
 lock_uid=
 
-if [[ ! $version =~ ^[0-9]{4}\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$ ]]; then
-  echo 'Pass a Katl release version as version=YYYY.M.P.' >&2
-  exit 1
-fi
+case "$operation" in
+  --version)
+    if [[ ! $version =~ ^[0-9]{4}\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$ ]]; then
+      echo 'Pass a Katl release version as version=YYYY.M.P.' >&2
+      exit 1
+    fi
+    ;;
+  --restart) ;;
+  *) echo "Usage: $0 --version VERSION | --restart" >&2; exit 1 ;;
+esac
 
 for command in kubectl kubectl-cnpg jq yq; do
   command -v "$command" >/dev/null || { echo "Missing $command" >&2; exit 1; }
@@ -207,7 +214,7 @@ switch_primary() {
   done < <(jq -r '.items[] | [.metadata.namespace, .metadata.name, .status.currentPrimary] | @tsv' <<<"$clusters")
 }
 
-# Validate every upgrade while all nodes and workloads are still available.
+# Validate the run while all nodes and workloads are still available.
 # Kubernetes create is atomic across clients; never steal a lock based on age.
 if [[ -r /proc/sys/kernel/random/uuid ]]; then
   read -r run_id </proc/sys/kernel/random/uuid
@@ -225,31 +232,39 @@ if ! lock_uid=$(kubectl_retry -n "$lock_namespace" create configmap "$lock_name"
   fi
 fi
 
-upgrade_nodes=()
+maintenance_nodes=()
 for node in "${nodes[@]}"; do
   node_state=$(kubectl_retry get "node/$node" -o json)
-  installed_os=$(jq -er '.status.nodeInfo.osImage' <<<"$node_state")
   if ! jq -e '.spec.unschedulable != true' <<<"$node_state" >/dev/null; then
-    echo "$node is cordoned; inspect and recover it before upgrading the cluster." >&2
+    echo "$node is cordoned; inspect and recover it before continuing cluster maintenance." >&2
     exit 1
   fi
-  if [[ $installed_os == "KatlOS $version" ]]; then
-    echo "Skipping $node: already running KatlOS $version"
-    continue
+  if [[ $operation == --version ]]; then
+    installed_os=$(jq -er '.status.nodeInfo.osImage' <<<"$node_state")
+    if [[ $installed_os == "KatlOS $version" ]]; then
+      echo "Skipping $node: already running KatlOS $version"
+      continue
+    fi
   fi
 
   kubectl_retry wait "node/$node" --for=condition=Ready --timeout=30s
-  "$katlctl" node upgrade "$node" --version "$version" --config "$config" --plan
-  upgrade_nodes+=("$node")
+  if [[ $operation == --version ]]; then
+    "$katlctl" node upgrade "$node" --version "$version" --config "$config" --plan
+  fi
+  maintenance_nodes+=("$node")
 done
 
-if ((${#upgrade_nodes[@]} == 0)); then
+if ((${#maintenance_nodes[@]} == 0)); then
   exit 0
 fi
 wait_healthy
 
-for node in "${upgrade_nodes[@]}"; do
-  echo "Upgrading $node to $version"
+for node in "${maintenance_nodes[@]}"; do
+  if [[ $operation == --restart ]]; then
+    echo "Restarting $node"
+  else
+    echo "Upgrading $node to $version"
+  fi
   wait_healthy
   # Refresh a bounded silence before any switchover or drain, through recovery.
   silence_alerts 7200
@@ -258,7 +273,11 @@ for node in "${upgrade_nodes[@]}"; do
   silence_alerts 7200
   kubectl_retry drain "$node" --ignore-daemonsets --delete-emptydir-data --force --timeout=20m
   # Leave a failed node cordoned so the next node cannot be touched accidentally.
-  "$katlctl" node upgrade "$node" --version "$version" --config "$config" --timeout=30m
+  if [[ $operation == --restart ]]; then
+    "$katlctl" node reboot "$node" --config "$config" --timeout=30m
+  else
+    "$katlctl" node upgrade "$node" --version "$version" --config "$config" --timeout=30m
+  fi
   kubectl_retry uncordon "$node"
   kubectl_retry wait "node/$node" --for=condition=Ready --timeout=15m
   wait_healthy
