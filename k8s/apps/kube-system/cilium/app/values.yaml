@@ -8,7 +8,6 @@ bpf:
   datapathMode: netkit
   preallocateMaps: true
   hostLegacyRouting: false
-  vlanBypass: [40, 1100, 1101]
 bpfClockProbe: true
 cgroup:
   autoMount:
