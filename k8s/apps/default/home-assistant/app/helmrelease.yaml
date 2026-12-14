@@ -45,7 +45,7 @@ spec:
       annotations:
         k8s.v1.cni.cncf.io/networks: |-
           [{
-            "name": "iot",
+            "name": "iot-vxlan",
             "namespace": "kube-system",
             "interface": "iot0",
             "ips": ["10.1.3.120/24"],
