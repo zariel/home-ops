@@ -27,7 +27,7 @@ All nodes inherit `kubelet.yaml` from `spec.defaults.kubernetes.kubelet`.
 Use `nodes[].kubernetes.kubelet` only for a node-specific override.
 
 Native networkd files implement the ConnectX-4 active-backup `bond0` (MTU 9000),
-VLANs 20/40/300/1100/1101, the secondary active-backup `bond1`, and management VRF
+VLANs 20/40/1100/1101, the secondary active-backup `bond1`, and management VRF
 (table 100). Katl management uses the existing routed `10.254.1.1/.3/.5`
 addresses, not the interfaces inside the management VRF. The ConnectX link files
 match the PCI slots implied by the existing predictable interface names; verify
@@ -44,6 +44,14 @@ LoadBalancer host routes it is eligible to advertise. BIRD exports those
 routes to beefchunk in AS 65001 using the transit address as the next hop.
 Cilium and the host retain forwarding ownership, with no BIRD kernel protocol.
 
+Each node holds its Ceph address (`10.254.3.1` through `10.254.3.3`) as a
+`/32` on the 9000-byte MTU `ceph0` dummy interface. BIRD originates only its local Ceph
+address. Beefchunk accepts each address only from its owning node, programs
+it through that node's transit link, and marks it `no-advertise`. Its node
+transit egress ACL admits Ceph, pod, and node transit source addresses to the
+storage subnet. The gateway transit ACL blocks the storage subnet in both
+directions.
+
 For a rolling handoff, remove one node's direct beefchunk peer through Flux
 and apply the Katl configuration to that node with `--mode live`. Check both
 BGP sessions, beefchunk's accepted routes for the node, and API VIP reachability
@@ -51,7 +59,9 @@ before proceeding to the next node.
 
 TCP congestion control follows the route. The per-node drop-ins send
 `10.0.0.0/8` and `172.16.0.0/12` through the node's transit gateway and define
-the Ceph `/29`, all with `TCPCongestionControlAlgorithm=cubic`;
+the Ceph `/29` through the same switch gateway. All three routes use
+`TCPCongestionControlAlgorithm=cubic`.
+`PreferredSource=` on the Ceph route selects the local `ceph0` address.
 `AddPrefixRoute=no` leaves networkd as the only owner of the Ceph route. The
 global default stays BBR, which Cilium's bandwidth manager maintains. The WAN
 default route and every pod network namespace use it, including qBittorrent's.

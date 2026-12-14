@@ -1,0 +1,4 @@
+[NetDev]
+Name=ceph0
+Kind=dummy
+MTUBytes=9000

@@ -115,6 +115,7 @@ spec:
                   define NODE_ID = 10.254.254.128;
                   define TRANSIT_LOCAL = 10.254.1.1;
                   define TRANSIT_PEER = 10.254.1.0;
+                  define CEPH_PREFIX = 10.254.3.1/32;
               - path: /etc/systemd/network/20-bond0.network.d/50-address.conf
                 content: |
                   [Network]
@@ -132,6 +133,13 @@ spec:
                   Destination=172.16.0.0/12
                   Gateway=10.254.1.0
                   TCPCongestionControlAlgorithm=cubic
+
+                  [Route]
+                  Destination=10.254.3.0/29
+                  Gateway=10.254.1.0
+                  PreferredSource=10.254.3.1
+                  Metric=30
+                  TCPCongestionControlAlgorithm=cubic
               - path: /etc/systemd/network/20-bond1.network.d/50-address.conf
                 content: |
                   [Network]
@@ -140,17 +148,11 @@ spec:
                   [Route]
                   Gateway=10.1.1.1
                   Table=100
-              - path: /etc/systemd/network/30-bond0.300.network.d/50-address.conf
+              - path: /etc/systemd/network/30-ceph0.network.d/50-address.conf
                 content: |
                   [Address]
-                  Address=10.254.3.1/29
+                  Address=10.254.3.1/32
                   AddPrefixRoute=no
-
-                  [Route]
-                  Destination=10.254.3.0/29
-                  PreferredSource=10.254.3.1
-                  Scope=link
-                  TCPCongestionControlAlgorithm=cubic
     - name: k8s-1
       controlPlane: true
       management:
@@ -184,6 +186,7 @@ spec:
                   define NODE_ID = 10.254.254.129;
                   define TRANSIT_LOCAL = 10.254.1.3;
                   define TRANSIT_PEER = 10.254.1.2;
+                  define CEPH_PREFIX = 10.254.3.2/32;
               - path: /etc/systemd/network/20-bond0.network.d/50-address.conf
                 content: |
                   [Network]
@@ -201,6 +204,13 @@ spec:
                   Destination=172.16.0.0/12
                   Gateway=10.254.1.2
                   TCPCongestionControlAlgorithm=cubic
+
+                  [Route]
+                  Destination=10.254.3.0/29
+                  Gateway=10.254.1.2
+                  PreferredSource=10.254.3.2
+                  Metric=30
+                  TCPCongestionControlAlgorithm=cubic
               - path: /etc/systemd/network/20-bond1.network.d/50-address.conf
                 content: |
                   [Network]
@@ -209,17 +219,11 @@ spec:
                   [Route]
                   Gateway=10.1.1.1
                   Table=100
-              - path: /etc/systemd/network/30-bond0.300.network.d/50-address.conf
+              - path: /etc/systemd/network/30-ceph0.network.d/50-address.conf
                 content: |
                   [Address]
-                  Address=10.254.3.2/29
+                  Address=10.254.3.2/32
                   AddPrefixRoute=no
-
-                  [Route]
-                  Destination=10.254.3.0/29
-                  PreferredSource=10.254.3.2
-                  Scope=link
-                  TCPCongestionControlAlgorithm=cubic
     - name: k8s-2
       controlPlane: true
       management:
@@ -253,6 +257,7 @@ spec:
                   define NODE_ID = 10.254.254.130;
                   define TRANSIT_LOCAL = 10.254.1.5;
                   define TRANSIT_PEER = 10.254.1.4;
+                  define CEPH_PREFIX = 10.254.3.3/32;
               - path: /etc/systemd/network/20-bond0.network.d/50-address.conf
                 content: |
                   [Network]
@@ -270,6 +275,13 @@ spec:
                   Destination=172.16.0.0/12
                   Gateway=10.254.1.4
                   TCPCongestionControlAlgorithm=cubic
+
+                  [Route]
+                  Destination=10.254.3.0/29
+                  Gateway=10.254.1.4
+                  PreferredSource=10.254.3.3
+                  Metric=30
+                  TCPCongestionControlAlgorithm=cubic
               - path: /etc/systemd/network/20-bond1.network.d/50-address.conf
                 content: |
                   [Network]
@@ -278,15 +290,9 @@ spec:
                   [Route]
                   Gateway=10.1.1.1
                   Table=100
-              - path: /etc/systemd/network/30-bond0.300.network.d/50-address.conf
+              - path: /etc/systemd/network/30-ceph0.network.d/50-address.conf
                 content: |
                   [Address]
-                  Address=10.254.3.3/29
+                  Address=10.254.3.3/32
                   AddPrefixRoute=no
-
-                  [Route]
-                  Destination=10.254.3.0/29
-                  PreferredSource=10.254.3.3
-                  Scope=link
-                  TCPCongestionControlAlgorithm=cubic
   managementAuthentication: mtls
