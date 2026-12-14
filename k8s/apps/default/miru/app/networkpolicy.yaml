@@ -40,3 +40,11 @@ spec:
         - ports:
             - port: "8096"
               protocol: TCP
+    - toServices:
+        - k8sService:
+            namespace: default
+            serviceName: silo
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP

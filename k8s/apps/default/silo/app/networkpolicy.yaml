@@ -44,6 +44,11 @@ spec:
             io.kubernetes.pod.namespace: default
             app: jellyfin
       toPorts: *http
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: default
+            app.kubernetes.io/name: miru
+      toPorts: *http
   egress:
     # History import reads watch history from Plex and Jellyfin.
     - toEndpoints:
