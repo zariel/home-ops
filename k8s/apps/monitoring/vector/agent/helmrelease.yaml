@@ -43,7 +43,7 @@ spec:
     image:
       repository: ghcr.io/vectordotdev/vector
       # journald requires journalctl, which the distroless image omits.
-      tag: 0.63.0-debian
+      tag: 0.64.0-debian
 
     podAnnotations:
       reloader.stakater.com/auto: "true"
