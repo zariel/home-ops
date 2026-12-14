@@ -19,7 +19,7 @@ spec:
       annotations:
         k8s.v1.cni.cncf.io/networks: |-
           [{
-            "name": "matter-controllers",
+            "name": "matter-controllers-vxlan",
             "namespace": "kube-system",
             "interface": "net1",
             "ips": ["fd74:f571:d3bd:1061::2/64"],
