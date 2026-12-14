@@ -61,29 +61,11 @@ spec:
     - name: upstream
       localASN: 65100
       peers:
-        - name: default-gateway
-          peerASN: 65001
-          peerAddress: "10.254.1.4"
-          peerConfigRef:
-            name: upstream
         - name: local-bird
           peerASN: 65100
           peerAddress: "169.254.100.1"
           peerConfigRef:
             name: local-bird
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumbgppeerconfig_v2.json
-apiVersion: cilium.io/v2
-kind: CiliumBGPPeerConfig
-metadata:
-  name: upstream
-spec:
-  families:
-    - afi: ipv4
-      safi: unicast
-      advertisements:
-        matchLabels:
-          advertise: "bgp"
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumbgppeerconfig_v2.json
 apiVersion: cilium.io/v2
