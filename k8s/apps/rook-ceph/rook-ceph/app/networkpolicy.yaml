@@ -45,9 +45,17 @@ spec:
             # RGW admin operations for object store users and buckets.
             - port: "80"
               protocol: TCP
-    # OSDs and managers bind to the Ceph public network.
+    # Remote Ceph addresses match the public subnet. Cilium assigns the local
+    # Ceph address the host identity, so it needs a separate allowance.
     - toCIDR:
         - 10.254.3.0/29
+      toPorts:
+        - ports:
+            - port: "6800"
+              endPort: 7300
+              protocol: TCP
+    - toEntities:
+        - host
       toPorts:
         - ports:
             - port: "6800"
