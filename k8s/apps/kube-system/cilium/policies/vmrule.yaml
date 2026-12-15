@@ -14,12 +14,23 @@ spec:
         # replies) are not connections. Requiring drops in 8 of the last 12
         # five-minute windows ignores probes, one-off retries and rollouts, so
         # infrequent misses are left to the drop logs and the dashboard.
+        # Hubble counts Pod CIDR fallbacks in flows-to-world, where the
+        # destination IP is available to keep retries to different IPs apart.
         - alert: CiliumPolicyDenied
           expr: |
             count_over_time(
               (
                 sum by (source_namespace, source_app, source, destination_namespace, destination_app, destination, traffic_direction) (
                   increase(hubble_drop_total{reason="POLICY_DENIED", protocol!~"ICMP.*"}[5m])
+                  or label_replace(
+                    label_replace(
+                      increase(hubble_flows_to_world_total{
+                        verdict="DROPPED", protocol!~"ICMP.*", destination_ip=~"172\\.20\\..+"
+                      }[5m]),
+                      "destination", "$1", "destination_ip", "(.+)"
+                    ),
+                    "traffic_direction", "egress", "destination_ip", ".+"
+                  )
                 ) > 0
               )[1h:5m]
             ) >= 8

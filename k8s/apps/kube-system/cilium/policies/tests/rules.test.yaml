@@ -87,3 +87,42 @@ tests:
       - eval_time: 150m
         alertname: CiliumPolicyDenied
         exp_alerts: []
+
+  - name: Pod CIDR fallback drops do not combine across destination IPs
+    interval: 1m
+    input_series:
+      - series: hubble_flows_to_world_total{verdict="DROPPED", protocol="TCP", source_namespace="monitoring", source_app="vmagent", destination_ip="172.20.0.248"}
+        values: 0+1x20 20x45
+      - series: hubble_flows_to_world_total{verdict="DROPPED", protocol="TCP", source_namespace="monitoring", source_app="vmagent", destination_ip="172.20.1.56"}
+        values: 0x20 0+1x20 20x25
+    alert_rule_test:
+      - eval_time: 45m
+        alertname: CiliumPolicyDenied
+        exp_alerts: []
+
+  - name: Sustained pod CIDR fallback drops report the destination IP
+    interval: 1m
+    input_series:
+      - series: hubble_flows_to_world_total{verdict="DROPPED", protocol="UDP", source_namespace="default", source_app="netbox", destination_ip="172.20.1.73"}
+        values: 0+1x60
+      - series: hubble_flows_to_world_total{verdict="DROPPED", protocol="ICMPv4", source_namespace="default", source_app="netbox", destination_ip="172.20.2.18"}
+        values: 0+1x60
+      - series: hubble_flows_to_world_total{verdict="DROPPED", protocol="TCP", source_namespace="default", source_app="netbox", destination_ip="10.1.2.32"}
+        values: 0+1x60
+    alert_rule_test:
+      - eval_time: 35m
+        alertname: CiliumPolicyDenied
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: CiliumPolicyDenied
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              namespace: default
+              source_namespace: default
+              source_app: netbox
+              destination: 172.20.1.73
+              traffic_direction: egress
+            exp_annotations:
+              summary: Cilium is denying egress traffic from default/netbox to 172.20.1.73
+              description: No network policy allows this connection, and drops have continued for most of the last hour. A policy is probably missing a rule for a real dependency or client. Each drop is logged with its pods, addresses and ports; query VictoriaLogs for `message_json.flow.verdict:DROPPED` (see k8s/OPERATIONS.md), then add an allow rule or an explicit deny. In an emergency, label the namespace cbannister.xyz/breakglass=true to admit all its traffic.

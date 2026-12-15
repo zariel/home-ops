@@ -188,6 +188,37 @@ spec:
                 # destinations are recorded by flows-to-world.
                 excludeFilters:
                   - destination_label: ["reserved:world", "reserved:world-ipv4"]
+              # Cilium labels LAN and internet destinations as world; keep the
+              # address only for private ranges, whose hosts are bounded.
+              # Pod CIDR fallback drops have their own per-IP alert signal.
+              - name: flows-to-world
+                contextOptions:
+                  - name: port
+                  - name: any-drop
+                  - name: labelsContext
+                    values:
+                      - source_namespace
+                      - source_app
+                      - source_workload
+                      - destination_ip
+                includeFilters:
+                  - destination_ip:
+                      - 10.0.0.0/8
+                      - 100.64.0.0/10
+                      - 169.254.0.0/16
+                      # 172.16.0.0/12 with the pod CIDR removed.
+                      - 172.16.0.0/14
+                      - 172.21.0.0/16
+                      - 172.22.0.0/15
+                      - 172.24.0.0/13
+                      - 192.168.0.0/16
+                    tcp_flags: [{SYN: true}]
+                    reply: [false]
+                  - &podCIDRFallback
+                    destination_ip: [172.20.0.0/16]
+                    destination_label: ["reserved:world", "reserved:world-ipv4"]
+                    traffic_direction: [EGRESS]
+                    drop_reason_desc: [POLICY_DENIED]
               - name: drop
                 contextOptions: &peers
                   - name: labelsContext
@@ -203,6 +234,8 @@ spec:
                     values: [reserved-identity]
                   - name: destinationContext
                     values: [reserved-identity]
+                excludeFilters:
+                  - *podCIDRFallback
               # Verdict events exist only for endpoints that enforce policy.
               - name: policy
                 contextOptions: *peers
