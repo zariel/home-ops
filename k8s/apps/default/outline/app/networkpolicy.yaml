@@ -25,6 +25,16 @@ spec:
               protocol: UDP
             - port: "53"
               protocol: TCP
+          rules:
+            dns:
+              - matchPattern: "*"
+    # Outline fetches the Codex OAuth client metadata document during MCP login.
+    - toFQDNs:
+        - matchName: chatgpt.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
     - toEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: database
