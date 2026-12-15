@@ -188,26 +188,6 @@ spec:
                 # destinations are recorded by flows-to-world.
                 excludeFilters:
                   - destination_label: ["reserved:world", "reserved:world-ipv4"]
-              # Cilium labels LAN and internet destinations as world; keep the
-              # address only for private ranges, whose hosts are bounded.
-              - name: flows-to-world
-                contextOptions:
-                  - name: port
-                  - name: syn-only
-                  - name: any-drop
-                  - name: labelsContext
-                    values:
-                      - source_namespace
-                      - source_app
-                      - source_workload
-                      - destination_ip
-                includeFilters:
-                  - destination_ip:
-                      - 10.0.0.0/8
-                      - 100.64.0.0/10
-                      - 169.254.0.0/16
-                      - 172.16.0.0/12
-                      - 192.168.0.0/16
               - name: drop
                 contextOptions: &peers
                   - name: labelsContext
