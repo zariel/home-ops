@@ -80,7 +80,13 @@ spec:
               metadata:
                 name: cilium
               spec:
+                updateStrategy:
+                  rollingUpdate:
+                    maxUnavailable: 1
                 template:
+                  metadata:
+                    annotations:
+                      cbannister.xyz/hubble-metrics-revision: "pod-cidr-alert-v1"
                   spec:
                     containers:
                       - name: cilium-agent
