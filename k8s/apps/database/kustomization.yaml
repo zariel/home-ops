@@ -8,3 +8,4 @@ resources:
   - ./cnpg/ks.yaml
   - ./kritika/ks.yaml
   - ./flare/ks.yaml
+  - ./outline/ks.yaml

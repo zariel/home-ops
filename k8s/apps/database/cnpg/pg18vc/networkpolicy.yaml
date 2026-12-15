@@ -26,6 +26,7 @@ spec:
                 - immich
                 - jellystat
                 - netbox
+                - outline
                 - paperless
                 - silo
         - matchLabels:

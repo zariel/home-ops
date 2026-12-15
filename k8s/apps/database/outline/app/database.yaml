@@ -1,0 +1,24 @@
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: outline
+spec:
+  cluster:
+    name: pg18vc
+  name: outline
+  owner: outline
+  databaseReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: outline
+spec:
+  cluster:
+    name: pg18vc
+  name: outline
+  login: true
+  passwordSecret:
+    name: outline-db
+  databaseRoleReclaimPolicy: retain
