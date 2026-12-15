@@ -36,7 +36,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: ms01-bt
-          image: ghcr.io/zariel/ms01-bt:sha-805dde1@sha256:13fbca2f64165fa974563ec56572094ffdbe929b9bbb3cda0b6ff17a0e7adb8a
+          image: ghcr.io/zariel/ms01-bt:0.2.4@sha256:ff8b4684095db1e26cd28c6b06174b97967a750a03697cbd3ccbe5ea20ebd8fd
           args:
             - ws://matter-server.default.svc.cluster.local/ble
             - --esphome-port=6053
