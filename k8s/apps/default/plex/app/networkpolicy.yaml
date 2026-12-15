@@ -69,6 +69,19 @@ spec:
           rules:
             dns:
               - matchPattern: "*"
+    # The advertised Plex URL resolves to the external gateway inside the cluster.
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: network
+            app.kubernetes.io/name: envoy
+            gateway.envoyproxy.io/owning-gateway-name: external
+            gateway.envoyproxy.io/owning-gateway-namespace: network
+      toPorts:
+        - ports:
+            - port: "10443"
+              protocol: TCP
+          serverNames:
+            - plex.cbannister.xyz
     # Account services, notifications, metadata, artwork, and codecs.
     - toFQDNs:
         - matchName: plex.tv
