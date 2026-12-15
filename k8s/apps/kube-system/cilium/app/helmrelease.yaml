@@ -80,9 +80,6 @@ spec:
               metadata:
                 name: cilium
               spec:
-                updateStrategy:
-                  rollingUpdate:
-                    maxUnavailable: 1
                 template:
                   metadata:
                     annotations:
