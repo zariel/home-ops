@@ -64,6 +64,13 @@ spec:
         - ports:
             - port: "8081"
               protocol: TCP
+    # Routed ESPHome API on the Automation VLAN.
+    - toCIDR:
+        - 10.1.50.19/32
+      toPorts:
+        - ports:
+            - port: "6053"
+              protocol: TCP
     # The Roon Core's API on the ROON VLAN, routed through eth0.
     - toCIDR:
         - 10.1.4.10/32
