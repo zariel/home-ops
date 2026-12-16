@@ -8,7 +8,7 @@ the three distinct spoke interfaces to the corresponding physical VLAN.
 
 | Attachment in `kube-system` | Host parent | Workload | Gateway |
 | --- | --- | --- | --- |
-| `iot-vxlan` | `vx40` | Home Assistant | `10.1.3.1`, `fd74:f571:d3bd:40::1` |
+| `iot-vxlan` | `vx40` | Unused | `10.1.3.1`, `fd74:f571:d3bd:40::1` |
 | `thread-infra-vxlan` | `vx1100` | OTBR | `fd74:f571:d3bd:1060::1` |
 | `matter-controllers-vxlan` | `vx1101` | Matter.js | `fd74:f571:d3bd:1061::1` |
 
@@ -19,8 +19,8 @@ The IPv6-only Matter and OTBR attachments add an explicit IPv6 default
 route through VyOS.
 
 Allocate addresses in NetBox and specify each one with its prefix length
-in the workload's Multus annotation. Keep OTBR and Matter.js on `net1`
-and Home Assistant on `iot0`. Static IPAM does not coordinate allocations.
+in the workload's Multus annotation. Keep OTBR and Matter.js on `net1`.
+Static IPAM does not coordinate allocations.
 Keep the singleton rollout strategies so a replacement pod cannot use the
 same address or MAC concurrently.
 
@@ -41,7 +41,7 @@ device access and the learned route when adjusting that path.
 3. Move one workload at a time. Check pod network status and the learned
    address on the expected gateway VXLAN port. Verify the OTBR
    `proto ra` OMR route through `br1100`, Matter device availability and
-   Home Assistant reachability to the physical IoT network.
+   delivery of OTBR discovery records to Home Assistant over its mDNS Service.
 4. Remove node-facing access VLAN memberships after all workloads and
    probes pass. Preserve the gateway LAG's VLANs and the existing per-node
    native transit VLANs, routed VEs and PXE paths.
