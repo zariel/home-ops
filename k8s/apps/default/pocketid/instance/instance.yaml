@@ -33,6 +33,10 @@ spec:
     # Trust the cluster CA beside the system roots, for the mail relay.
     - name: SSL_CERT_DIR
       value: /etc/ssl/certs:/etc/ssl/cluster-ca
+    # Catppuccin Mocha uses Mantle, Crust, and Base for dark surfaces.
+    - name: APPEARANCE
+      value: >-
+        {"primary":"#b4befe","surfaces":{"dark":{"background":"#181825","sidebar":"#11111b","surface":"#1e1e2e"}}}
   # These labels reach the pod, workload and Service: the pod labels select
   # the shared network policies in k8s/README.md, and the Service label admits
   # the external gateway.
