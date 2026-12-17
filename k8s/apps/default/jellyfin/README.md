@@ -32,7 +32,7 @@ Verify a viewer can sign in and play media at the public hostname, then stop the
 
 ## Isolation and storage
 
-The container runs as UID/GID `568`, drops all capabilities, uses the runtime seccomp profile, has a read-only root filesystem, and receives no Kubernetes service-account token. Only the external Envoy pods, Sonarr, Radarr, Wizarr, Jellystat, Silo, and the hosting node can reach TCP `8096`; discovery ports and direct LAN ingress are not exposed.
+The container runs as UID/GID `568`, drops all capabilities, uses the runtime seccomp profile, has a read-only root filesystem, and receives no Kubernetes service-account token. Only the external Envoy pods, Sonarr, Radarr, Wizarr, Miru, Silo, and the hosting node can reach TCP `8096`; discovery ports and direct LAN ingress are not exposed.
 
 Sonarr and Radarr can send library-update notifications to `http://jellyfin.default.svc.cluster.local:8096` using a Jellyfin API key. The network policy grants connectivity; Jellyfin still authenticates API requests.
 
@@ -42,7 +42,7 @@ Outbound connections are limited to DNS, the public internet and Silo on TCP `80
 
 Jellyfin manages its configuration in the `jellyfin` Ceph PVC, backed up through the shared VolSync component. Configure new installations through the dashboard; no init container seeds or overwrites settings. Cache, logs, temporary files, and transcoding output are disposable and size-limited. Media mounts are read-only at both the NFS volume and container mount.
 
-The pod CIDR is trusted for forwarded headers. Ingress is limited to the external gateway, the hosting node, and the trusted Sonarr, Radarr, Wizarr, Jellystat and Silo clients. Review proxy trust before allowing additional callers. The shared Envoy access-log format removes query strings, which can contain media-client tokens. Authentication and password-reset requests share a limit of 20 requests per minute per Envoy replica; playback requests are outside that limit.
+The pod CIDR is trusted for forwarded headers. Ingress is limited to the external gateway, the hosting node, and the trusted Sonarr, Radarr, Wizarr, Miru and Silo clients. Review proxy trust before allowing additional callers. The shared Envoy access-log format removes query strings, which can contain media-client tokens. Authentication and password-reset requests share a limit of 20 requests per minute per Envoy replica; playback requests are outside that limit.
 
 ## Shared transcoding GPU
 

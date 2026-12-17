@@ -35,9 +35,6 @@ spec:
             app.kubernetes.io/name: wizarr
         - matchLabels:
             io.kubernetes.pod.namespace: default
-            app.kubernetes.io/name: jellystat
-        - matchLabels:
-            io.kubernetes.pod.namespace: default
             app.kubernetes.io/name: miru
         - matchLabels:
             io.kubernetes.pod.namespace: default

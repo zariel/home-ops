@@ -24,7 +24,6 @@ spec:
               values:
                 - flare
                 - immich
-                - jellystat
                 - netbox
                 - outline
                 - paperless
