@@ -81,6 +81,13 @@ spec:
             - port: "9090"
               protocol: TCP
     - toCIDR:
+        - 10.1.3.53/32
+      toPorts:
+        - ports:
+            # Anthem A/V control.
+            - port: "14999"
+              protocol: TCP
+    - toCIDR:
         - 10.1.3.56/32
       toPorts:
         - ports:
@@ -110,13 +117,6 @@ spec:
             - port: "11000"
               protocol: TCP
     # Trusted LAN devices, routed through eth0.
-    - toCIDR:
-        - 10.1.2.53/32
-      toPorts:
-        - ports:
-            # Anthem A/V control.
-            - port: "14999"
-              protocol: TCP
     - toCIDR:
         - 10.1.2.70/32
       toPorts:
