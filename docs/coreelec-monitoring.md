@@ -1,6 +1,6 @@
 # CoreELEC node exporter
 
-AM6B is scraped at `am6b.cbannister.casa:9100` by
+AM6B is scraped at `coreelec.av.dhcp.cbannister.casa:9100` by
 [`node-exporter.yaml`](../k8s/apps/monitoring/victoria-metrics/cluster/scrapeconfigs/node-exporter.yaml).
 CoreELEC's official `service.prometheus-node-exporter` Kodi add-on owns the
 exporter binary, settings, and enabled systemd service on the device. Flux owns
@@ -26,11 +26,11 @@ Verify the add-on's persistent service and endpoint:
 ```sh
 ssh -S none -o ControlMaster=no root@am6b.cbannister.casa \
   'systemctl is-enabled service.prometheus-node-exporter; systemctl is-active service.prometheus-node-exporter'
-curl --fail --silent --show-error http://am6b.cbannister.casa:9100/metrics
+curl --fail --silent --show-error http://coreelec.av.dhcp.cbannister.casa:9100/metrics
 ```
 
 While the device is awake, verify in VictoriaMetrics that
-`up{instance="am6b.cbannister.casa:9100"} == 1`. AM6B sleeps when idle, so it
+`up{instance="coreelec.av.dhcp.cbannister.casa:9100"} == 1`. AM6B sleeps when idle, so it
 is scraped as an `availability="on-demand"` target and a failed scrape does
 not raise `TargetDown`. A reachable SSH service does not establish exporter
 health. Disabling or uninstalling the add-on through Kodi rolls back

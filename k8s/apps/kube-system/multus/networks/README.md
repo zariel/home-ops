@@ -8,7 +8,7 @@ the three distinct spoke interfaces to the corresponding physical VLAN.
 
 | Attachment in `kube-system` | Host parent | Workload | Gateway |
 | --- | --- | --- | --- |
-| `iot-vxlan` | `vx40` | Unused | `10.1.3.1`, `fd74:f571:d3bd:40::1` |
+| `av-vxlan` | `vx40` | Unused | `10.1.3.1`, `fd74:f571:d3bd:40::1` |
 | `thread-infra-vxlan` | `vx1100` | OTBR | `fd74:f571:d3bd:1060::1` |
 | `matter-controllers-vxlan` | `vx1101` | Matter.js | `fd74:f571:d3bd:1061::1` |
 
@@ -27,7 +27,7 @@ same address or MAC concurrently.
 VyOS accepts only /64 RIOs on `br1100` from OTBR's MAC
 `0a:92:17:bd:44:6e` and link-local address `fe80::892:17ff:febd:446e`.
 The OMR prefix is `fd42:dfb5:24e4:1::/64`. The filtered mDNS reflector
-connects the trusted, IoT, OTBR and controller networks. Verify discovery,
+connects the trusted, AV, OTBR and controller networks. Verify discovery,
 device access and the learned route when adjusting that path.
 
 ## Verify a rollout

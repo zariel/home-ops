@@ -63,7 +63,7 @@ tests:
   - name: Powered-off on-demand targets do not alert
     interval: 1m
     input_series:
-      - series: up{job="node-exporter", instance="am6b.cbannister.casa:9100", availability="on-demand"}
+      - series: up{job="node-exporter", instance="coreelec.av.dhcp.cbannister.casa:9100", availability="on-demand"}
         values: 0x15
       - series: up{job="node-exporter", instance="gaming.cbannister.casa:9100", availability="on-demand"}
         values: 0x15

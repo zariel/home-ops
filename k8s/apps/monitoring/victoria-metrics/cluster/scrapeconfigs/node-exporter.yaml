@@ -22,7 +22,7 @@ spec:
         memory_alert: pressure
     # Sleep or power off when idle.
     - targets:
-        - am6b.cbannister.casa:9100
+        - coreelec.av.dhcp.cbannister.casa:9100
         - gaming.cbannister.casa:9100
         - bc250.cbannister.casa:9100
       labels:
