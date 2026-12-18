@@ -42,6 +42,9 @@ spec:
           secretKeyRef:
             name: miru-oidc
             key: client-secret
+    integrations:
+      seerr:
+        enabled: true
     tautulliCompat:
       enabled: true
     auth:
