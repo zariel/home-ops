@@ -1,0 +1,20 @@
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: comfyui
+spec:
+  endpoints:
+    - ip:
+        address: 10.1.1.55
+        port: 8443
+  tls:
+    sni: ash.cbannister.casa
+    caCertificateRefs:
+      - group: ""
+        kind: ConfigMap
+        name: comfyui-ash-ca
+    clientCertificateRef:
+      group: ""
+      kind: Secret
+      name: comfyui-envoy

@@ -50,6 +50,8 @@ spec:
         memory: 128Mi
     config:
       envoyGateway:
+        extensionApis:
+          enableBackend: true
         gateway:
           controllerName: gateway.envoyproxy.io/gatewayclass-controller
         provider:

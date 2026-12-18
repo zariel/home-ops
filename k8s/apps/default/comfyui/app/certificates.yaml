@@ -1,0 +1,51 @@
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: comfyui-bootstrap
+spec:
+  selfSigned: {}
+---
+# Ash trusts this dedicated CA only. Update its trust file when replacing the CA.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: comfyui-client-ca
+spec:
+  isCA: true
+  commonName: ComfyUI gateway clients
+  duration: 87600h
+  secretName: comfyui-client-ca
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Never
+  issuerRef:
+    name: comfyui-bootstrap
+    kind: Issuer
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: comfyui-client
+spec:
+  ca:
+    secretName: comfyui-client-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: comfyui-envoy
+spec:
+  commonName: comfyui-envoy
+  secretName: comfyui-envoy
+  usages:
+    - digital signature
+    - client auth
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  issuerRef:
+    name: comfyui-client
+    kind: Issuer

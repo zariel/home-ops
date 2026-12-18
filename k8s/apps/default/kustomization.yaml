@@ -43,6 +43,7 @@ resources:
   - ./karakeep/ks.yaml
   - ./paperless/ks.yaml
   - ./brscanr/ks.yaml
+  - ./comfyui/ks.yaml
   - ./paperless-gpt/ks.yaml
   - ./speedtest-tracker/ks.yaml
   - ./flare/ks.yaml
