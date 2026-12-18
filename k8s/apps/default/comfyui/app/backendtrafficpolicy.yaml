@@ -1,0 +1,25 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.envoyproxy.io/backendtrafficpolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: comfyui
+  namespace: default
+spec:
+  mergeType: StrategicMerge
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: comfyui
+  healthCheck:
+    panicThreshold: 0
+    active:
+      type: HTTP
+      interval: 30s
+      timeout: 5s
+      healthyThreshold: 1
+      unhealthyThreshold: 3
+      http:
+        hostname: comfyui.cbannister.xyz
+        path: /system_stats
+        expectedStatuses: [200]

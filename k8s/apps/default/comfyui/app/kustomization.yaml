@@ -4,6 +4,7 @@ namespace: default
 resources:
   - certificates.yaml
   - backend.yaml
+  - backendtrafficpolicy.yaml
   - securitypolicy.yaml
   - httproute.yaml
 configMapGenerator:
