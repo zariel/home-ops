@@ -9,7 +9,7 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 0.3.0
+    tag: 0.4.0
   url: oci://ghcr.io/zariel/charts/motte
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
@@ -21,20 +21,9 @@ spec:
   chartRef:
     kind: OCIRepository
     name: motte
-  postRenderers:
-    - kustomize:
-        patches:
-          - target:
-              kind: Deployment
-            patch: |
-              - op: add
-                path: /spec/template/spec/automountServiceAccountToken
-                value: false
-              - op: add
-                path: /metadata/annotations
-                value:
-                  reloader.stakater.com/auto: "true"
   values:
+    deploymentAnnotations:
+      reloader.stakater.com/auto: "true"
     env:
       - name: TZ
         value: Europe/London
@@ -53,38 +42,33 @@ spec:
     envFrom:
       - secretRef:
           name: motte-api
-    config: |
-      miru_url = "http://miru:8080"
-      radarr_url = "http://radarr"
-      sonarr_url = "http://sonarr"
-      grace = "720h"
+    config:
+      miru_url: http://miru:8080
+      radarr_url: http://radarr
+      sonarr_url: http://sonarr
+      grace: 720h
     rules:
-      requested.toml: |
-        # An unwatched movie expires 60 days after it becomes available.
-        # A completed view switches the rule to 30 days since the last completion.
-        [[rules]]
-        name = "Requested Movies Leaving"
-        scope = "movie"
-        action = "delete"
-        when = '''
+      # An unwatched movie expires 60 days after it becomes available.
+      # A completed view switches the rule to 30 days since the last completion.
+      - name: Requested Movies Leaving
+        scope: movie
+        action: delete
+        when: |
           size(requesters) > 0 && "${MOTTE_PROTECTED_REQUESTER}" != "" &&
           !("${MOTTE_PROTECTED_REQUESTER}" in requesters) &&
           ((size(watched_by) == 0 && has_availability && available_age > duration("1440h")) ||
            (size(watched_by) > 0 && watched_idle > duration("720h")))
-        '''
 
-        # Once someone watches an episode, require an ended show and at least
-        # one requester who finished every episode currently on disk.
-        [[rules]]
-        name = "Requested Shows Leaving"
-        scope = "show"
-        action = "delete"
-        when = '''
+      # Once someone watches an episode, require an ended show and at least
+      # one requester who finished every episode currently on disk.
+      - name: Requested Shows Leaving
+        scope: show
+        action: delete
+        when: |
           size(requesters) > 0 && "${MOTTE_PROTECTED_REQUESTER}" != "" &&
           !("${MOTTE_PROTECTED_REQUESTER}" in requesters) &&
           ((size(watched_by) == 0 && has_availability && available_age > duration("720h")) ||
            (ended && requesters.exists(id, id in completed_by) && watched_idle > duration("720h")))
-        '''
     monitoring:
       serviceMonitor:
         enabled: true
