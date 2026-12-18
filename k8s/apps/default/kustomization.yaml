@@ -24,6 +24,8 @@ resources:
   - seerr/ks.yaml
   - thelounge/ks.yaml
   - maintainerr/ks.yaml
+  - motte/exclusion.secret.sops.yaml
+  - motte/ks.yaml
   - pocketid/ks.yaml
   - silo/ks.yaml
   - audiobookshelf/ks.yaml

@@ -1,0 +1,95 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: motte
+spec:
+  interval: 15m
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+  ref:
+    tag: 0.2.0
+  url: oci://ghcr.io/zariel/charts/motte
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: motte
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: motte
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+            patch: |
+              - op: add
+                path: /spec/template/spec/automountServiceAccountToken
+                value: false
+              - op: add
+                path: /metadata/annotations
+                value:
+                  reloader.stakater.com/auto: "true"
+  values:
+    env:
+      - name: TZ
+        value: Europe/London
+      - name: MOTTE_DRY_RUN
+        value: "true"
+      - name: MOTTE_RADARR_API_KEY
+        valueFrom:
+          secretKeyRef:
+            name: radarr-secret
+            key: RADARR__AUTH__APIKEY
+      - name: MOTTE_SONARR_API_KEY
+        valueFrom:
+          secretKeyRef:
+            name: sonarr-secret
+            key: SONARR__AUTH__APIKEY
+    envFrom:
+      - secretRef:
+          name: motte-api
+    config: |
+      miru_url = "http://miru:8080"
+      radarr_url = "http://radarr"
+      sonarr_url = "http://sonarr"
+      grace = "720h"
+    rules:
+      requested.toml: |
+        # Use both file and request age as a proxy for Seerr availability.
+        # Partial playback delays eligibility even if nobody finished the movie.
+        [[rules]]
+        name = "Requested Movies Leaving"
+        scope = "movie"
+        action = "delete"
+        when = '''
+          size(requesters) > 0 && "${MOTTE_PROTECTED_REQUESTER}" != "" &&
+          !("${MOTTE_PROTECTED_REQUESTER}" in requesters) &&
+          ((plays == 0 && age > duration("1440h") && request_age > duration("1440h")) ||
+           (size(watched_by) > 0 && idle > duration("720h")))
+        '''
+
+        # Only the unplayed branch is safe to express with v0.2.0.
+        # The other branch requires an ended series and every episode watched.
+        [[rules]]
+        name = "Requested Shows Leaving"
+        scope = "show"
+        action = "delete"
+        when = '''
+          size(requesters) > 0 && "${MOTTE_PROTECTED_REQUESTER}" != "" &&
+          !("${MOTTE_PROTECTED_REQUESTER}" in requesters) &&
+          plays == 0 && age > duration("720h") && request_age > duration("720h")
+        '''
+    monitoring:
+      serviceMonitor:
+        enabled: true
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 256Mi

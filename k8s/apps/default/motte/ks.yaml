@@ -1,0 +1,26 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: motte
+  namespace: default
+spec:
+  dependsOn:
+    - name: onepassword-store
+      namespace: external-secrets
+  interval: 1h
+  retryInterval: 1m
+  path: ./k8s/apps/default/motte/app
+  targetNamespace: default
+  # The namespace layer decrypts the private Miru identity before rule substitution.
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: motte-exclusion
+  prune: true
+  wait: true
+  timeout: 5m
+  sourceRef:
+    kind: GitRepository
+    name: home-kubernetes
+    namespace: flux-system
