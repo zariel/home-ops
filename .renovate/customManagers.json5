@@ -30,6 +30,14 @@
     },
     {
       "customType": "regex",
+      "description": ["Katl system extension bundles pinned by tag and digest"],
+      "managerFilePatterns": ["/^katl/cluster\\.yaml$/"],
+      "matchStrings": ["- bundle: (?<depName>[^:\\s]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[0-9a-f]+)"],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?-katl\\.(?<build>\\d+)$"
+    },
+    {
+      "customType": "regex",
       "description": ["Process annotated URL dependencies"],
       "managerFilePatterns": [
         "/(^|/)k8s/.+\\.ya?ml(\\.j2)?$/",

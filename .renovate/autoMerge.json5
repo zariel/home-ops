@@ -23,6 +23,14 @@
       ]
     },
     {
+      "description": "Auto-merge own legacy Katl extension bundles, including new revisions of one upstream version",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/zariel/katl-extensions-v1/**"],
+      "automerge": true,
+      "automergeType": "pr",
+      "ignoreTests": false
+    },
+    {
       "description": "Auto-merge LinuxServer image digest updates",
       "matchDatasources": ["docker"],
       "matchPackageNames": [

@@ -48,6 +48,21 @@ LoadBalancer host routes it is eligible to advertise. BIRD exports those
 routes to beefchunk in AS 65001 using the transit address as the next hop.
 Cilium and the host retain forwarding ownership, with no BIRD kernel protocol.
 
+Time comes from the chrony system extension that
+[zariel/katl-extensions-v1](https://github.com/zariel/katl-extensions-v1)
+builds: statically linked binaries and a `chronyd.service` that runs as a
+dynamic user with only `CAP_SYS_TIME`, so `chrony.conf` must keep the NTP and
+command ports disabled. chrony polls the gateway (`10.5.0.10`) and the core
+switch (`10.1.254.1`) and keeps its drift file in `/var/lib/chrony`.
+timesyncd forgot its frequency correction at every boot, and each node
+drifted past Ceph's 50 ms limit until it converged.
+`systemd-timesyncd.service` is masked. The bundle is a stopgap legacy
+`katl.system-extension.v1`. Once a KatlOS release advertises the extension
+ABI `katl-extension-1`, build chrony as a recipe with
+`katlctl system-extension build` instead. Renovate updates the bundle pin;
+like any extension change, a new pin takes effect only when a
+`katlctl cluster apply` stages it and the node reboots.
+
 Each node holds its Ceph address (`10.254.3.1` through `10.254.3.3`) as a
 `/32` on the 9000-byte MTU `ceph0` dummy interface. BIRD originates only its local Ceph
 address. Beefchunk accepts each address only from its owning node, programs
@@ -85,9 +100,7 @@ counts. `bond0` keeps its `noqueue` discipline. Changes to `.link` files take
 effect on the next boot.
 
 Static `/etc/hosts` entries preserve resolution of the three node names.
-DNS uses `10.254.253.53`; Katl's native unit management enables
-systemd-timesyncd, which uses `10.1.254.1`, the core switch's address on
-the OOB network, reached directly over each node's point-to-point link. Every
+DNS uses `10.254.253.53`. Every
 node masks `bluetooth.service` and blacklists the kernel Bluetooth drivers, so
 k8s-1's MediaTek controller stays unbound for a userspace stack that usb-dra
 hands the USB device to. CPU sysfs settings, network sysctls, hugepages, udev

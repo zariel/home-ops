@@ -29,6 +29,14 @@ spec:
                   AmbientCapabilities=CAP_NET_BIND_SERVICE
                   ExecStartPre=/usr/lib/systemd/systemd-networkd-wait-online --interface=node-id:routable --ipv4 --timeout=30
                   ExecStartPre=/usr/bin/bird -p -c /etc/bird.conf
+      - bundle: ghcr.io/zariel/katl-extensions-v1/chrony:4.8-katl.1@sha256:668aec91477047df487577df68ef2dda81fc7e83268eafc49c9ec7ab35ca7873
+        configuration:
+          files:
+            - path: /etc/chrony.conf
+              source: chrony.conf
+        units:
+          - name: chronyd.service
+            enable: true
     access:
       ssh:
         authorizedKeys:
@@ -62,10 +70,10 @@ spec:
           filesystem: xfs
     hostConfiguration:
       enabledUnits:
-        - systemd-timesyncd.service
         - mellanox-queue-tuning.service
       maskedUnits:
         - bluetooth.service
+        - systemd-timesyncd.service
       fileSets:
         host:
           directory: files
