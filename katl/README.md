@@ -56,6 +56,9 @@ command ports disabled. chrony polls the gateway (`10.5.0.10`) and the core
 switch (`10.1.254.1`) and keeps its drift file in `/var/lib/chrony`.
 timesyncd forgot its frequency correction at every boot, and each node
 drifted past Ceph's 50 ms limit until it converged.
+Kubelet starts after chronyd has had up to 30 seconds to synchronize with a
+remaining correction under 20 ms. This avoids a clock step racing Katl's
+kubelet startup check while keeping startup available during NTP outages.
 `systemd-timesyncd.service` is masked. The bundle is a stopgap legacy
 `katl.system-extension.v1`. Once a KatlOS release advertises the extension
 ABI `katl-extension-1`, build chrony as a recipe with

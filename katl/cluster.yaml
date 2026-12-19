@@ -37,6 +37,16 @@ spec:
         units:
           - name: chronyd.service
             enable: true
+            dropIns:
+              - name: 10-initial-sync.conf
+                content: |
+                  [Unit]
+                  Before=katl-kubeadm-activate.service kubelet.service
+
+                  [Service]
+                  Type=notify
+                  TimeoutStartSec=60s
+                  ExecStartPost=-/usr/bin/timeout 30s /usr/bin/chronyc waitsync 30 0.02 0 1
     access:
       ssh:
         authorizedKeys:
