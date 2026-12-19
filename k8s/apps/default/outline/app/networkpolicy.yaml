@@ -28,9 +28,10 @@ spec:
           rules:
             dns:
               - matchPattern: "*"
-    # Outline fetches the Codex OAuth client metadata document during MCP login.
+    # Outline fetches OAuth client metadata for Codex and Claude Code during MCP login.
     - toFQDNs:
         - matchName: chatgpt.com
+        - matchName: claude.ai
       toPorts:
         - ports:
             - port: "443"
