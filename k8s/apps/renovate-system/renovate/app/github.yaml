@@ -13,6 +13,7 @@ spec:
     name: github
   discoveryFilters:
     - Zariel/home-ops
+    - Zariel/katl-extensions-v1
   secretRef: renovate-github-token
   renovateConfig:
     fileName: config.json
@@ -22,6 +23,7 @@ spec:
         "platformAutomerge": false,
         "allowedCommands": [
           "^\\.renovate/scripts/update-catppuccin-gitea\\.sh$",
+          "^\\.renovate/update-kata-hash\\.sh$",
           "^nix --extra-experimental-features 'nix-command flakes' flake update katl$"
         ]
       }
