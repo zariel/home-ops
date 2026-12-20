@@ -12,35 +12,27 @@ HOST = os.environ["ACS_HOST"]
 ADDRESS = os.environ["ACS_ADDRESS"]
 
 
-def connect(bootstrap=False):
-    context = ssl._create_unverified_context() if bootstrap else ssl.create_default_context()
+def connect():
+    context = ssl.create_default_context()
     conn = http.client.HTTPSConnection(HOST, timeout=20, context=context)
     raw = socket.create_connection((ADDRESS, 443), timeout=20)
-    try:
-        conn.sock = context.wrap_socket(raw, server_hostname=HOST)
-    except ssl.SSLCertVerificationError:
-        raw.close()
-        if bootstrap or not os.getenv("ACS_BOOTSTRAP_SHA256"):
-            raise
-        return connect(bootstrap=True)
-    fingerprint = hashlib.sha256(conn.sock.getpeercert(binary_form=True)).hexdigest()
-    if bootstrap and fingerprint != os.environ["ACS_BOOTSTRAP_SHA256"]:
-        conn.close()
-        raise RuntimeError("Unexpected Avocent bootstrap certificate")
-    return conn, fingerprint
+    conn.sock = context.wrap_socket(raw, server_hostname=HOST)
+    return conn
 
 
 def served():
-    conn, fingerprint = connect()
-    conn.close()
-    return fingerprint
+    conn = connect()
+    try:
+        return hashlib.sha256(conn.sock.getpeercert(binary_form=True)).hexdigest()
+    finally:
+        conn.close()
 
 
 def post(action, payload=None):
     user = Path("/credentials/username").read_bytes()
     password = Path("/credentials/password").read_bytes()
     auth = base64.b64encode(user + b":" + password).decode()
-    conn, _ = connect()
+    conn = connect()
     try:
         conn.request("POST", "/api/v1/system/certificate/" + action,
                      json.dumps(payload) if payload else None,

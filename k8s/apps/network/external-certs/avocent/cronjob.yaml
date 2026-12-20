@@ -42,8 +42,6 @@ spec:
                   value: console.cbannister.casa
                 - name: ACS_ADDRESS
                   value: 10.1.254.40
-                - name: ACS_BOOTSTRAP_SHA256
-                  value: 8f5160f1e77587c8b5a158f03c3801ac93f1329b23364fce5e899afb94f3173a
               resources:
                 requests:
                   cpu: 10m
