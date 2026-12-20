@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: app
-          image: lscr.io/linuxserver/speedtest-tracker:1.15.3@sha256:fb45b0240177ecf5c7462f707aec70ae93c392611badf8ffdc6efd0a96772015
+          image: lscr.io/linuxserver/speedtest-tracker:1.15.3@sha256:f3a43642191ee964718e8ea66eecfa0789d06b4e05c83a356b4e830e5d7eb1d1
           env:
             - name: TZ
               value: Europe/London
