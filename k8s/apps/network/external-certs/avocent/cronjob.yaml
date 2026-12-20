@@ -1,0 +1,79 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/batch/cronjob_v1.json
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: avocent-certificate
+spec:
+  schedule: "11 * * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 420
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: avocent-certificate
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            fsGroup: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: deploy
+              image: docker.io/library/python:3.15.3-alpine3.24@sha256:8dd93c7c85ffa0a934cdbc771f47a0ed90866abb0a0a06ecc3a158764db1d9f1
+              command: [python, -B, /config/deploy.py]
+              env:
+                - name: TZ
+                  value: Europe/London
+                - name: PYTHONUNBUFFERED
+                  value: "1"
+                - name: ACS_HOST
+                  value: console.cbannister.casa
+                - name: ACS_ADDRESS
+                  value: 10.1.254.40
+                - name: ACS_BOOTSTRAP_SHA256
+                  value: 8f5160f1e77587c8b5a158f03c3801ac93f1329b23364fce5e899afb94f3173a
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 128Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: config
+                  mountPath: /config
+                  readOnly: true
+                - name: tls
+                  mountPath: /tls
+                  readOnly: true
+                - name: credentials
+                  mountPath: /credentials
+                  readOnly: true
+          volumes:
+            - name: config
+              configMap:
+                name: avocent-deploy
+            - name: tls
+              secret:
+                secretName: avocent-tls
+                defaultMode: 0440
+            - name: credentials
+              secret:
+                secretName: avocent-credentials
+                defaultMode: 0440
