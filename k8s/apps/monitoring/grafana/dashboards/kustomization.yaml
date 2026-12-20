@@ -44,3 +44,7 @@ configMapGenerator:
       - resources/bind9.json
       - resources/dnsdist.json
       - resources/external-dns.json
+  - name: katl-chrony-dashboard
+    namespace: monitoring
+    files:
+      - resources/katl-chrony.json

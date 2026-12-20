@@ -51,8 +51,10 @@ Cilium and the host retain forwarding ownership, with no BIRD kernel protocol.
 Time comes from the chrony system extension that
 [zariel/katl-extensions-v1](https://github.com/zariel/katl-extensions-v1)
 builds: statically linked binaries and a `chronyd.service` that runs as a
-dynamic user with only `CAP_SYS_TIME`, so `chrony.conf` must keep the NTP and
-command ports disabled. chrony polls the gateway (`10.5.0.10`) and the core
+dynamic user with only `CAP_SYS_TIME`. NTP serving stays disabled. The
+chrony-exporter DaemonSet reads tracking and source data on loopback
+(`127.0.0.1:1323/udp`) without access to the administrative Unix socket.
+chrony polls the gateway (`10.5.0.10`) and the core
 switch (`10.1.254.1`) and keeps its drift file in `/var/lib/chrony`.
 timesyncd forgot its frequency correction at every boot, and each node
 drifted past Ceph's 50 ms limit until it converged.

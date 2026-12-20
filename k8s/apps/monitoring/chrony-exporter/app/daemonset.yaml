@@ -1,0 +1,56 @@
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: chrony-exporter
+spec:
+  selector:
+    matchLabels: &labels
+      app.kubernetes.io/name: chrony-exporter
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      automountServiceAccountToken: false
+      # chronyd accepts monitoring commands only on the node's loopback.
+      hostNetwork: true
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          effect: NoSchedule
+          operator: Exists
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: chrony-exporter
+          image: quay.io/superq/chrony-exporter:v0.16.0@sha256:ca3516cbeb14c11940753bd4e29cc71f6ee8bed32597295dd2e2ac3825e8c97e
+          args:
+            - --chrony.address=127.0.0.1:1323
+            - --web.listen-address=$(NODE_IP):9123
+            - --collector.tracking
+            - --collector.sources
+            - --collector.sourcestats
+            - --no-collector.dns-lookups
+            - --no-collector.serverstats
+          env:
+            - name: TZ
+              value: Europe/London
+            - name: NODE_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.hostIP
+          ports:
+            - name: metrics
+              containerPort: 9123
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              memory: 32Mi
+            limits:
+              memory: 64Mi

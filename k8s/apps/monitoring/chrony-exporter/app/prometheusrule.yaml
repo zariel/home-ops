@@ -1,0 +1,32 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: chrony-exporter
+spec:
+  groups:
+    - name: katl-chrony
+      rules:
+        - alert: KatlChronyUnavailable
+          expr: |
+            max by (kubernetes_node) (up{job="node-exporter",kubernetes_node!=""} == 1)
+            unless on (kubernetes_node) (chrony_up{job="chrony-exporter"} == 1)
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'Chrony monitoring is unavailable on {{ $labels.kubernetes_node }}'
+        - alert: KatlChronyUnsynchronised
+          expr: chrony_tracking_leap_status{job="chrony-exporter",leap_status="not synchronised"} == 1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'Chrony has lost synchronisation on {{ $labels.kubernetes_node }}'
+        - alert: KatlClockCorrectionHigh
+          expr: abs(chrony_tracking_system_time_seconds{job="chrony-exporter"}) > 0.020
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'Clock correction exceeds 20 ms on {{ $labels.kubernetes_node }}'

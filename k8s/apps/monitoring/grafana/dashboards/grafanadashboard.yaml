@@ -857,3 +857,17 @@ spec:
     - name: datasource
       value: victoriametrics
   folder: Kubernetes
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: katl-chrony
+  namespace: monitoring
+spec:
+  instanceSelector:
+    matchLabels:
+      dashboards: grafana
+  folder: Katl
+  configMapRef:
+    name: katl-chrony-dashboard
+    key: katl-chrony.json
