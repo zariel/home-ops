@@ -47,4 +47,4 @@ configMapGenerator:
   - name: katl-chrony-dashboard
     namespace: monitoring
     files:
-      - resources/katl-chrony.json
+      - resources/ntp.json

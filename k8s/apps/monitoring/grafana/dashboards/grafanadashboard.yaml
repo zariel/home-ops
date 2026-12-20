@@ -867,7 +867,7 @@ spec:
   instanceSelector:
     matchLabels:
       dashboards: grafana
-  folder: Katl
+  folder: Networking
   configMapRef:
     name: katl-chrony-dashboard
-    key: katl-chrony.json
+    key: ntp.json

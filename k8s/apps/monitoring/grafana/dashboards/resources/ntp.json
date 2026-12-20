@@ -1,0 +1,612 @@
+{
+  "title": "NTP / Clock synchronisation",
+  "uid": "katl-chrony",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "graphTooltip": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "tags": [
+    "ntp",
+    "chrony",
+    "time"
+  ],
+  "description": "Host clock estimates from node_exporter and NTP tracking from chrony_exporter. Hosts with only kernel metrics appear in the first two panels. The source filter applies to per-source measurements.",
+  "panels": [
+    {
+      "id": 11,
+      "title": "Kernel estimated error",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 6
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_match(label_replace(label_replace(node_timex_estimated_error_seconds, \"host\", \"$1\", \"instance\", \"(.+?)(:[0-9]+)?\"), \"host\", \"$1\", \"kubernetes_node\", \"(.+)\"), \"host\", `^(${host:regex})$`)",
+          "legendFormat": "{{host}}"
+        }
+      ],
+      "description": "Reported by the kernel via node_exporter. Values depend on the time daemon and may be zero when unavailable. These are not measured UTC offsets."
+    },
+    {
+      "id": 12,
+      "title": "Kernel maximum error",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 6
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_match(label_replace(label_replace(node_timex_maxerror_seconds, \"host\", \"$1\", \"instance\", \"(.+?)(:[0-9]+)?\"), \"host\", \"$1\", \"kubernetes_node\", \"(.+)\"), \"host\", `^(${host:regex})$`)",
+          "legendFormat": "{{host}}"
+        }
+      ],
+      "description": "Reported by the kernel via node_exporter. Values depend on the time daemon and may be zero when unavailable. These are not measured UTC offsets."
+    },
+    {
+      "id": 9,
+      "title": "Chrony synchronised",
+      "description": "1 means synchronised. Missing data indicates unavailable telemetry.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 6
+          },
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_match(label_replace(label_replace(1 - chrony_tracking_leap_status{leap_status=\"not synchronised\"}, \"host\", \"$1\", \"instance\", \"(.+?)(:[0-9]+)?\"), \"host\", \"$1\", \"kubernetes_node\", \"(.+)\"), \"host\", `^(${host:regex})$`)",
+          "legendFormat": "{{host}}"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Chrony monitoring available",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 6
+          },
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_match(label_replace(label_replace((chrony_up or on(job, instance) (0 * up{job=\"chrony-exporter\"}) or on(job, instance) (0 * last_over_time(chrony_up[1h]))), \"host\", \"$1\", \"instance\", \"(.+?)(:[0-9]+)?\"), \"host\", \"$1\", \"kubernetes_node\", \"(.+)\"), \"host\", `^(${host:regex})$`)",
+          "legendFormat": "{{host}}"
+        }
+      ],
+      "description": "Zero indicates a failed scrape or loss of previously observed chrony telemetry within the past hour."
+    },
+    {
+      "id": 1,
+      "title": "Remaining clock correction",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 6
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_match(label_replace(label_replace(chrony_tracking_system_time_seconds, \"host\", \"$1\", \"instance\", \"(.+?)(:[0-9]+)?\"), \"host\", \"$1\", \"kubernetes_node\", \"(.+)\"), \"host\", `^(${host:regex})$`)",
+          "legendFormat": "{{host}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "RMS offset",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 18,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 6
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_match(label_replace(label_replace(chrony_tracking_rms_offset_seconds, \"host\", \"$1\", \"instance\", \"(.+?)(:[0-9]+)?\"), \"host\", \"$1\", \"kubernetes_node\", \"(.+)\"), \"host\", `^(${host:regex})$`)",
+          "legendFormat": "{{host}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Estimated UTC error bound",
+      "description": "Assumes the upstream reference is correct. This is a bound, not a measurement of UTC offset.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 6
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_match(label_replace(label_replace(abs(chrony_tracking_system_time_seconds) + chrony_tracking_root_dispersion_seconds + chrony_tracking_root_delay_seconds / 2, \"host\", \"$1\", \"instance\", \"(.+?)(:[0-9]+)?\"), \"host\", \"$1\", \"kubernetes_node\", \"(.+)\"), \"host\", `^(${host:regex})$`)",
+          "legendFormat": "{{host}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Frequency correction",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 27,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: ppm",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 6
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_match(label_replace(label_replace(chrony_tracking_frequency_ppms, \"host\", \"$1\", \"instance\", \"(.+?)(:[0-9]+)?\"), \"host\", \"$1\", \"kubernetes_node\", \"(.+)\"), \"host\", `^(${host:regex})$`)",
+          "legendFormat": "{{host}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Selected reference · stratum",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 6
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_match(label_replace(label_replace(chrony_tracking_stratum * on(job, instance) group_left(tracking_address) chrony_tracking_info, \"host\", \"$1\", \"instance\", \"(.+?)(:[0-9]+)?\"), \"host\", \"$1\", \"kubernetes_node\", \"(.+)\"), \"host\", `^(${host:regex})$`)",
+          "legendFormat": "{{host}} · {{tracking_address}}"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Source reachability",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 36,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 6
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_match(label_replace(label_replace(chrony_sources_reachability_ratio{source_address=~`${source:regex}`}, \"host\", \"$1\", \"instance\", \"(.+?)(:[0-9]+)?\"), \"host\", \"$1\", \"kubernetes_node\", \"(.+)\"), \"host\", `^(${host:regex})$`)",
+          "legendFormat": "{{host}} · {{source_address}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Last measured source offset",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 45,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 6
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_match(label_replace(label_replace(chrony_sources_last_sample_measured_offset_seconds{source_address=~`${source:regex}`}, \"host\", \"$1\", \"instance\", \"(.+?)(:[0-9]+)?\"), \"host\", \"$1\", \"kubernetes_node\", \"(.+)\"), \"host\", `^(${host:regex})$`)",
+          "legendFormat": "{{host}} · {{source_address}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Source jitter",
+      "description": "Estimated standard deviation of each source’s samples.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 45,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 6
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_match(label_replace(label_replace(chrony_sourcestats_stddev{source_address=~`${source:regex}`}, \"host\", \"$1\", \"instance\", \"(.+?)(:[0-9]+)?\"), \"host\", \"$1\", \"kubernetes_node\", \"(.+)\"), \"host\", `^(${host:regex})$`)",
+          "legendFormat": "{{host}} · {{source_address}}"
+        }
+      ]
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "host",
+        "label": "Host",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "victoriametrics"
+        },
+        "query": {
+          "query": "query_result(group by (host) (label_replace(label_replace((last_over_time(chrony_up[$__range]) or last_over_time(node_timex_estimated_error_seconds[$__range])), \"host\", \"$1\", \"instance\", \"(.+?)(:[0-9]+)?\"), \"host\", \"$1\", \"kubernetes_node\", \"(.+)\")))",
+          "refId": "StandardVariableQuery"
+        },
+        "definition": "query_result(group by (host) (label_replace(label_replace((last_over_time(chrony_up[$__range]) or last_over_time(node_timex_estimated_error_seconds[$__range])), \"host\", \"$1\", \"instance\", \"(.+?)(:[0-9]+)?\"), \"host\", \"$1\", \"kubernetes_node\", \"(.+)\")))",
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "regex": "/host=\"([^\"]+)\"/"
+      },
+      {
+        "name": "source",
+        "label": "NTP source",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "victoriametrics"
+        },
+        "query": {
+          "query": "label_values(chrony_sources_reachability_ratio, source_address)",
+          "refId": "StandardVariableQuery"
+        },
+        "definition": "label_values(chrony_sources_reachability_ratio, source_address)",
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "regex": ""
+      }
+    ]
+  }
+}
