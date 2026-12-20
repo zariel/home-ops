@@ -161,4 +161,3 @@ spec:
         path: /mnt/bighorse/music/downloads
         globalMounts:
           - path: /data/downloads/torrents/complete/music
-            readOnly: true
