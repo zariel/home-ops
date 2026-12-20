@@ -41,7 +41,7 @@
             "showPoints": "never",
             "scaleDistribution": {
               "type": "symlog",
-              "log": 10,
+              "log": 2,
               "linearThreshold": 0.001
             }
           },
@@ -67,21 +67,12 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "label_match(label_replace(label_replace((quantile_over_time(0.95, node_timex_estimated_error_seconds[30m]) and node_timex_estimated_error_seconds), \"host\", \"$1\", \"instance\", \"(.+?)(:[0-9]+)?\"), \"host\", \"$1\", \"kubernetes_node\", \"(.+)\"), \"host\", `^(${host:regex})$`)",
+          "expr": "label_replace(label_match(label_replace(label_replace((quantile_over_time(0.95, node_timex_estimated_error_seconds[30m]) and node_timex_estimated_error_seconds), \"host\", \"$1\", \"instance\", \"(.+?)(:[0-9]+)?\"), \"host\", \"$1\", \"kubernetes_node\", \"(.+)\"), \"host\", `^(${host:regex})$`), \"host\", \"$1\", \"host\", \"(.+)[.]cbannister[.]casa\")",
           "legendFormat": "{{host}}",
           "interval": "30s"
         }
       ],
-      "description": "Each line shows one host’s 95th percentile kernel error estimate over the previous 30 minutes. Lower is better. Clock daemons report this estimate differently and zero can mean unavailable. It does not measure absolute UTC offset. The scale is linear up to 1 ms and logarithmic above it to keep large excursions visible.",
-      "transformations": [
-        {
-          "id": "renameByRegex",
-          "options": {
-            "regex": "\\.cbannister\\.casa$",
-            "renamePattern": ""
-          }
-        }
-      ]
+      "description": "Each line shows one host’s 95th percentile kernel error estimate over the previous 30 minutes. Lower is better. Clock daemons report this estimate differently and zero can mean unavailable. It does not measure absolute UTC offset. The scale is linear up to 1 ms and logarithmic above it to keep large excursions visible."
     },
     {
       "id": 14,
@@ -127,21 +118,12 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "label_match(label_replace(label_replace((quantile_over_time(0.95, abs(chrony_tracking_system_time_seconds)[30m:30s]) and chrony_tracking_system_time_seconds), \"host\", \"$1\", \"instance\", \"(.+?)(:[0-9]+)?\"), \"host\", \"$1\", \"kubernetes_node\", \"(.+)\"), \"host\", `^(${host:regex})$`)",
+          "expr": "label_replace(label_match(label_replace(label_replace((quantile_over_time(0.95, abs(chrony_tracking_system_time_seconds)[30m:30s]) and chrony_tracking_system_time_seconds), \"host\", \"$1\", \"instance\", \"(.+?)(:[0-9]+)?\"), \"host\", \"$1\", \"kubernetes_node\", \"(.+)\"), \"host\", `^(${host:regex})$`), \"host\", \"$1\", \"host\", \"(.+)[.]cbannister[.]casa\")",
           "legendFormat": "{{host}}",
           "interval": "30s"
         }
       ],
-      "description": "For each host running chrony_exporter, 95% of sampled corrections over the previous 30 minutes were at or below this magnitude. Large sustained values mean the system clock is struggling to follow NTP. Expand clock details to inspect individual excursions.",
-      "transformations": [
-        {
-          "id": "renameByRegex",
-          "options": {
-            "regex": "\\.cbannister\\.casa$",
-            "renamePattern": ""
-          }
-        }
-      ]
+      "description": "For each host running chrony_exporter, 95% of sampled corrections over the previous 30 minutes were at or below this magnitude. Large sustained values mean the system clock is struggling to follow NTP. Expand clock details to inspect individual excursions."
     },
     {
       "type": "row",
