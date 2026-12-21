@@ -13,6 +13,8 @@ spec:
     name: github
   discoveryFilters:
     - "katl-dev/*"
+  discoverTopics:
+    - renovate
   secretRef: renovate-katl-token
   renovateConfig:
     fileName: config.json

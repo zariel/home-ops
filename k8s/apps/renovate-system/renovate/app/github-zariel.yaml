@@ -13,6 +13,8 @@ spec:
     name: github
   discoveryFilters:
     - "zariel/*"
+  discoverTopics:
+    - renovate
   secretRef: renovate-github-token
   renovateConfig:
     fileName: config.js
