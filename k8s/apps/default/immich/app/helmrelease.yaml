@@ -70,7 +70,7 @@ spec:
           machine-learning:
             image:
               repository: ghcr.io/immich-app/immich-machine-learning
-              tag: v4.0.0-openvino
+              tag: v4.0.1-openvino
             env:
               TZ: Europe/London
               MACHINE_LEARNING_PRELOAD__CLIP__TEXTUAL: ViT-B-32__openai
@@ -121,7 +121,7 @@ spec:
           microservices:
             image: &serverImage
               repository: ghcr.io/immich-app/immich-server
-              tag: v4.0.0
+              tag: v4.0.1
             envFrom:
               - secretRef:
                   name: immich-db
