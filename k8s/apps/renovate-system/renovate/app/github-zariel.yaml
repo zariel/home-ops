@@ -12,14 +12,15 @@ spec:
   provider:
     name: github
   discoveryFilters:
-    - zariel/home-ops
-    - zariel/nix-packages
+    - "zariel/*"
   secretRef: renovate-github-token
   renovateConfig:
     fileName: config.js
     inline: |
       // The operator passes one repository as the last executor argument.
       module.exports = {
+        onboarding: false,
+        requireConfig: "required",
         platformCommit: "enabled",
         platformAutomerge: false,
         allowedCommands: process.argv.at(-1) === "zariel/home-ops" ? [

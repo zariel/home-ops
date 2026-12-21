@@ -12,13 +12,14 @@ spec:
   provider:
     name: github
   discoveryFilters:
-    - katl-dev/extensions
-    - katl-dev/extension-template
+    - "katl-dev/*"
   secretRef: renovate-katl-token
   renovateConfig:
     fileName: config.json
     inline: |
       {
+        "onboarding": false,
+        "requireConfig": "required",
         "platformCommit": "enabled",
         "platformAutomerge": false
       }
