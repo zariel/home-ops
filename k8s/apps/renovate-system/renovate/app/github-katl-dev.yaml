@@ -17,11 +17,15 @@ spec:
     - renovate
   secretRef: renovate-katl-token
   renovateConfig:
-    fileName: config.json
+    fileName: config.js
     inline: |
-      {
-        "onboarding": false,
-        "requireConfig": "required",
-        "platformCommit": "enabled",
-        "platformAutomerge": false
-      }
+      // The operator passes one repository as the last executor argument.
+      module.exports = {
+        onboarding: false,
+        requireConfig: "required",
+        platformCommit: "enabled",
+        platformAutomerge: false,
+        allowedCommands: process.argv.at(-1) === "katl-dev/katl" ? [
+          "^scripts/update-vendor-hash$"
+        ] : [],
+      };
