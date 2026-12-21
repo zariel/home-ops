@@ -1,43 +1,4 @@
 ---
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/generators.external-secrets.io/githubaccesstoken_v1alpha1.json
-apiVersion: generators.external-secrets.io/v1alpha1
-kind: GithubAccessToken
-metadata:
-  name: renovate-nix-packages-token
-  namespace: renovate-system
-spec:
-  appID: "869136"
-  installID: "49294101"
-  repositories:
-    - nix-packages
-  auth:
-    privateKey:
-      secretRef:
-        name: renovate-github-app
-        key: private-key
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/external-secrets.io/externalsecret_v1.json
-apiVersion: external-secrets.io/v1
-kind: ExternalSecret
-metadata:
-  name: renovate-nix-packages-token
-  namespace: renovate-system
-spec:
-  # Refresh before discovery and executor Jobs can outlive installation tokens.
-  refreshInterval: 15m
-  target:
-    template:
-      data:
-        RENOVATE_TOKEN: "{{ .token }}"
-        GITHUB_COM_TOKEN: "{{ .token }}"
-        GITHUB_COM_USER: horsey-bot[bot]
-  dataFrom:
-    - sourceRef:
-        generatorRef:
-          apiVersion: generators.external-secrets.io/v1alpha1
-          kind: GithubAccessToken
-          name: renovate-nix-packages-token
----
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/renovate-operator.mogenius.com/renovatejob_v1alpha1.json
 apiVersion: renovate-operator.mogenius.com/v1alpha1
 kind: RenovateJob
@@ -52,7 +13,7 @@ spec:
     name: github
   discoveryFilters:
     - zariel/nix-packages
-  secretRef: renovate-nix-packages-token
+  secretRef: renovate-github-token
   renovateConfig:
     fileName: config.json
     inline: |
