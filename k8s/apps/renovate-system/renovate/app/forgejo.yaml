@@ -23,7 +23,8 @@ spec:
     fileName: config.json
     inline: |
       {
-        "onboardingConfig": {"extends": ["config:recommended"]},
+        "onboarding": false,
+        "requireConfig": "required",
         "allowedCommands": [
           "^\\.renovate/scripts/update-catppuccin-gitea\\.sh$",
           "^nix --extra-experimental-features 'nix-command flakes' flake update katl$"
