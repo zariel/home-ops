@@ -3,7 +3,7 @@
 apiVersion: renovate-operator.mogenius.com/v1alpha1
 kind: RenovateJob
 metadata:
-  name: renovate-katl
+  name: github-katl-dev
   namespace: renovate-system
 spec:
   templateRef:

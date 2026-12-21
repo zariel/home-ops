@@ -8,9 +8,8 @@ resources:
   - serviceaccount.yaml
   - networkpolicy.yaml
   - template.yaml
-  - github.yaml
-  - nix-packages.yaml
-  - katl.yaml
+  - github-zariel.yaml
+  - github-katl-dev.yaml
   - forgejo.yaml
 configMapGenerator:
   - name: renovate-env

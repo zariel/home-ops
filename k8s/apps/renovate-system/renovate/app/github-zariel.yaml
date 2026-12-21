@@ -3,7 +3,7 @@
 apiVersion: renovate-operator.mogenius.com/v1alpha1
 kind: RenovateJob
 metadata:
-  name: renovate-github
+  name: github-zariel
   namespace: renovate-system
 spec:
   templateRef:
@@ -13,15 +13,17 @@ spec:
     name: github
   discoveryFilters:
     - zariel/home-ops
+    - zariel/nix-packages
   secretRef: renovate-github-token
   renovateConfig:
-    fileName: config.json
+    fileName: config.js
     inline: |
-      {
-        "platformCommit": "enabled",
-        "platformAutomerge": false,
-        "allowedCommands": [
+      // The operator passes one repository as the last executor argument.
+      module.exports = {
+        platformCommit: "enabled",
+        platformAutomerge: false,
+        allowedCommands: process.argv.at(-1) === "zariel/home-ops" ? [
           "^\\.renovate/scripts/update-catppuccin-gitea\\.sh$",
           "^nix --extra-experimental-features 'nix-command flakes' flake update katl$"
-        ]
-      }
+        ] : [],
+      };
