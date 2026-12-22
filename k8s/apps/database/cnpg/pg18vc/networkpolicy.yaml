@@ -22,7 +22,6 @@ spec:
             - key: app.kubernetes.io/name
               operator: In
               values:
-                - flare
                 - immich
                 - netbox
                 - outline

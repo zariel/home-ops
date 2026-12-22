@@ -46,6 +46,5 @@ resources:
   - ./comfyui/ks.yaml
   - ./paperless-gpt/ks.yaml
   - ./speedtest-tracker/ks.yaml
-  - ./flare/ks.yaml
   - ./convertx/ks.yaml
   - ./outline/ks.yaml
