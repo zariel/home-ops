@@ -6,6 +6,7 @@ resources:
   - deployment.yaml
   - service.yaml
   - servicemonitor.yaml
+  - vmrule.yaml
   - httproute.yaml
   - externalsecret.yaml
   - networkpolicy.yaml

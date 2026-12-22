@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/operator.victoriametrics.com/vmrule_v1beta1.json
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: autobrr
+  namespace: default
+spec:
+  groups:
+    - name: autobrr.rules
+      rules:
+        - alert: AutobrrIRCNetworkDown
+          expr: |
+            max by (namespace, job) (
+              autobrr_irc_enabled_total{namespace="default",job="autobrr"}
+              - autobrr_irc_healthy_total{namespace="default",job="autobrr"}
+            ) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Unhealthy IRC networks in Autobrr: {{ $value }}"
+            description: At least one enabled IRC network has been unhealthy for 15 minutes. Check the IRC page in Autobrr and the corresponding ZNC connections.
