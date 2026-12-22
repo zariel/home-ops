@@ -11,4 +11,3 @@ resources:
   - envoy-gateway/ks.yaml
   - certificates/ks.yaml
   - external-certs/ks.yaml
-  - echo/ks.yaml
