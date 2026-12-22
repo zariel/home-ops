@@ -57,6 +57,11 @@ spec:
                 sabnzbd.default.svc.cluster,
                 sabnzbd.default.svc.cluster.local,
                 sabnzbd.cbannister.xyz
+            - name: SABNZBD__VERIFY_XFF_HEADER
+              value: "1"
+            # Envoy pod IPs change; ingress is restricted by the Cilium policy.
+            - name: SABNZBD__XFF_TRUSTED_HOSTS
+              value: 172.20.0.0/16
           envFrom:
             - secretRef:
                 name: sabnzbd-secret
