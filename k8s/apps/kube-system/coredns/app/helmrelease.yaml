@@ -78,6 +78,10 @@ spec:
             configBlock: |-
               lameduck 5s
           - name: ready
+          # Silo imports history over TLS using the name Plex advertises. The
+          # upstream resolver refuses its private address as DNS rebinding.
+          - name: rewrite
+            parameters: name exact 10-45-0-20.9adfa5fe0fc442c1aeb51b28190a3a23.plex.direct plex.default.svc.cluster.local
           - name: kubernetes
             parameters: cluster.local in-addr.arpa ip6.arpa
             configBlock: |-
