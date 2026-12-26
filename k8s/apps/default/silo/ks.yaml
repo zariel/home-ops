@@ -10,6 +10,8 @@ spec:
       app.kubernetes.io/name: silo
   dependsOn:
     - name: common
+    - name: cluster-ca-bundle
+      namespace: cert-manager
     - name: pg18vc
       namespace: database
     - name: onepassword-store

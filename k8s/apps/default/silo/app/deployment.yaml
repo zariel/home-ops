@@ -67,6 +67,31 @@ spec:
               value: /var/lib/silo/plugins
             - name: SILO_TRUSTED_PROXIES
               value: 172.20.0.0/16
+            # Add the relay's cluster CA to the system roots.
+            - name: SSL_CERT_DIR
+              value: /etc/ssl/certs:/etc/ssl/cluster-ca
+            - name: SILO_SMTP_ENABLED
+              value: "true"
+            - name: SILO_SMTP_HOST
+              value: smtp-relay.default.svc.cluster.local
+            - name: SILO_SMTP_PORT
+              value: "587"
+            - name: SILO_SMTP_SECURITY
+              value: starttls
+            - name: SILO_SMTP_USER
+              valueFrom:
+                secretKeyRef:
+                  name: silo-smtp
+                  key: username
+            - name: SILO_SMTP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: silo-smtp
+                  key: password
+            - name: SILO_SMTP_FROM_ADDRESS
+              value: $(SILO_SMTP_USER)
+            - name: SILO_SMTP_FROM_NAME
+              value: Silo
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
@@ -109,6 +134,9 @@ spec:
             tcpSocket:
               port: http
           volumeMounts:
+            - name: cluster-ca
+              mountPath: /etc/ssl/cluster-ca
+              readOnly: true
             - name: data
               # /var/lib/silo is a symlink to this directory in the image.
               mountPath: /config/silo
@@ -121,6 +149,9 @@ spec:
               subPath: media
               readOnly: true
       volumes:
+        - name: cluster-ca
+          configMap:
+            name: cluster-ca.crt
         - name: initdb
           configMap:
             name: silo-initdb

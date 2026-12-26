@@ -20,6 +20,9 @@ spec:
         - matchLabels:
             io.kubernetes.pod.namespace: default
             app.kubernetes.io/name: pocket-id
+        - matchLabels:
+            io.kubernetes.pod.namespace: default
+            app.kubernetes.io/name: silo
       toPorts:
         - ports:
             - port: "587"
