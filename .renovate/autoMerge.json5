@@ -45,6 +45,15 @@
       "ignoreTests": false,
     },
     {
+      "description": "Auto-merge Silo image digest updates",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/silo-server/silo-server"],
+      "matchUpdateTypes": ["digest"],
+      "automerge": true,
+      "automergeType": "pr",
+      "ignoreTests": false,
+    },
+    {
       "description": "Auto-merge OCI Charts",
       "matchDatasources": ["docker"],
       "automerge": true,
