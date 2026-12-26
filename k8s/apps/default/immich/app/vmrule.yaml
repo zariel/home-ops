@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/operator.victoriametrics.com/vmrule_v1beta1.json
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: immich
+  namespace: default
+spec:
+  groups:
+    - name: immich.rules
+      rules:
+        - alert: ImmichNewIntegrityReports
+          expr: |
+            sum(increase(cnpg_immich_integrity_reports_total{namespace="database",pod=~"pg18vc-[0-9]+"}[1h])) > 0
+          labels:
+            namespace: default
+            severity: warning
+          annotations:
+            summary: Immich recorded new file integrity issues in the last hour.
+            description: Review System Integrity in Immich and check the NAS mount and backups before clearing any reports.

@@ -1,0 +1,23 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pg18vc-immich-monitoring
+  labels:
+    cnpg.io/reload: "true"
+data:
+  queries: |
+    immich_integrity:
+      primary: true
+      target_databases:
+        - immich
+      # Immich updates existing reports on repeated scans. Count inserts so
+      # resolving older reports cannot mask new ones in the same interval.
+      query: |
+        SELECT n_tup_ins AS reports_total
+        FROM pg_catalog.pg_stat_user_tables
+        WHERE schemaname = 'public' AND relname = 'integrity_report'
+      metrics:
+        - reports_total:
+            usage: COUNTER
+            description: New Immich integrity reports since the last statistics reset.

@@ -27,6 +27,8 @@ spec:
     customQueriesConfigMap:
       - name: cnpg-default-monitoring
         key: queries
+      - name: pg18vc-immich-monitoring
+        key: queries
   postgresql:
     extensions:
       - name: vchord

@@ -9,6 +9,7 @@ resources:
   - ./ocirepository.yaml
   - ./resourceclaimtemplate-ml-gpu.yaml
   - ./networkpolicy.yaml
+  - ./vmrule.yaml
 configMapGenerator:
   - name: immich-initdb
     files:
