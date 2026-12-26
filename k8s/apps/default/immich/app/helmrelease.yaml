@@ -28,7 +28,6 @@ spec:
       valuesKey: client_secret
       targetPath: immichConfig.oauth.clientSecret
   values:
-    # Config-file mode owns all system settings, including existing overrides.
     immichConfig:
       ffmpeg:
         accel: qsv
@@ -37,6 +36,16 @@ spec:
         targetVideoCodec: hevc
         acceptedVideoCodecs:
           - hevc
+          - h264
+      integrityChecks:
+        checksumFiles:
+          enabled: false
+      machineLearning:
+        clip:
+          modelName: &searchModel ViT-B-16-SigLIP2__webli
+      trash:
+        enabled: true
+        days: 90
       newVersionCheck:
         enabled: false
       oauth:
@@ -73,8 +82,8 @@ spec:
               tag: v4.0.1-openvino
             env:
               TZ: Europe/London
-              MACHINE_LEARNING_PRELOAD__CLIP__TEXTUAL: ViT-B-32__openai
-              MACHINE_LEARNING_PRELOAD__CLIP__VISUAL: ViT-B-32__openai
+              MACHINE_LEARNING_PRELOAD__CLIP__TEXTUAL: *searchModel
+              MACHINE_LEARNING_PRELOAD__CLIP__VISUAL: *searchModel
               MACHINE_LEARNING_PRELOAD__FACIAL_RECOGNITION__RECOGNITION: buffalo_l
               MACHINE_LEARNING_PRELOAD__FACIAL_RECOGNITION__DETECTION: buffalo_l
             probes:
