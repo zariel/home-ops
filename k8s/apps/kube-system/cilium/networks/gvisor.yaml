@@ -8,7 +8,7 @@ spec:
     matchExpressions:
       - key: kubernetes.io/hostname
         operator: In
-        values: [k8s-1, k8s-2]
+        values: [k8s-0, k8s-1, k8s-2]
   defaults:
     # runsc needs Ethernet framing and local Service replies must traverse policy once.
     datapath-mode: veth
