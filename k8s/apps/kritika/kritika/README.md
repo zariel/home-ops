@@ -12,8 +12,7 @@ Review and indexing Jobs run under the `gvisor` RuntimeClass provided by
 Katl. The chart's admission policy requires that class for runner Jobs.
 The server uses the default runtime.
 
-Automatic PR reviews remain paused by the `waiting-for-runner-sandbox`
-exclusion. Manual reviews and default-branch indexing remain available.
+Automatic PR reviews are enabled for repositories enabled in Kritika.
 Confidence scores are advisory.
 
 External Secrets reads `OPENAI_API_KEY` from `kritika` and the GitHub App

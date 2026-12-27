@@ -79,11 +79,6 @@ spec:
         model: openai/gpt-5.4-mini
         effort: medium
         gate: false
-      trigger:
-        exclude:
-          # Remove to resume automatic PR reviews.
-          - name: waiting-for-runner-sandbox
-            expr: "true"
     database:
       owner:
         existingSecret: kritika-owner
