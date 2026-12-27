@@ -4,9 +4,11 @@ metadata:
   name: gvisor
   namespace: kube-system
 spec:
-  nodeSelector: {}
+  nodeSelector:
+    matchLabels:
+      kubernetes.io/hostname: k8s-1
   defaults:
-    # runsc needs Ethernet framing on netkit interfaces (gvisor/gvisor#18002).
-    datapath-mode: netkit-l2
+    # runsc needs Ethernet framing and local Service replies must traverse policy once.
+    datapath-mode: veth
     # gVisor uses its own sockets, so translate pod Service traffic at the interface.
     bpf-lb-sock-hostns-only: "true"
