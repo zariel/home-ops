@@ -14,6 +14,7 @@ spec:
       patchesDir: kubeadm-patches
   defaults:
     systemExtensions:
+      - bundle: ghcr.io/katl-dev/katl/extensions/gvisor:20261207.2-katl.1@sha256:c8e79bb6fc8a6f1326a4b433ce46be13034023f842b39720793f0c96fb87a75b
       - bundle: ghcr.io/katl-dev/katl/extensions/bird:v3.4.0-katl.9@sha256:d8275987fc71a7faaf9e69e4c6795e9e1069cecae796de31a1d5955a7caaa32a
         configuration:
           files:
