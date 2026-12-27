@@ -81,7 +81,7 @@ spec:
         gate: false
       trigger:
         exclude:
-          # Remove after review jobs have a sandboxed runtime.
+          # Remove to resume automatic PR reviews.
           - name: waiting-for-runner-sandbox
             expr: "true"
     database:
@@ -112,7 +112,8 @@ spec:
     runner:
       podTemplate:
         spec:
-          hostUsers: false
+          # runsc cannot join the pinned user namespace created by hostUsers: false.
+          runtimeClassName: gvisor
           resources:
             requests:
               cpu: 10m

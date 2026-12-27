@@ -8,10 +8,13 @@ Install it on selected repositories and enable each repository in Kritika.
 Reviews send pull request and repository context to OpenAI. Kritika also
 sends code chunks from enabled repositories to OpenAI for similar-code indexing.
 
-Automatic PR reviews are paused pending a sandboxed runner runtime. The
-`waiting-for-runner-sandbox` exclusion is the switch to remove after the
-runtime is ready. Manual reviews and default-branch indexing remain
-available. Confidence scores are advisory.
+Review and indexing Jobs run under the `gvisor` RuntimeClass provided by
+Katl. The chart's admission policy requires that class for runner Jobs.
+The server uses the default runtime.
+
+Automatic PR reviews remain paused by the `waiting-for-runner-sandbox`
+exclusion. Manual reviews and default-branch indexing remain available.
+Confidence scores are advisory.
 
 External Secrets reads `OPENAI_API_KEY` from `kritika` and the GitHub App
 credentials from `kritika-github` in the `k8s` 1Password vault. Rotate the
