@@ -1,0 +1,12 @@
+apiVersion: cilium.io/v2
+kind: CiliumNodeConfig
+metadata:
+  name: gvisor
+  namespace: kube-system
+spec:
+  nodeSelector:
+    matchLabels:
+      kubernetes.io/hostname: k8s-2
+  defaults:
+    # runsc needs Ethernet framing on netkit interfaces (gvisor/gvisor#18002).
+    datapath-mode: netkit-l2
