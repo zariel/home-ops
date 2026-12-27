@@ -4,11 +4,7 @@ metadata:
   name: gvisor
   namespace: kube-system
 spec:
-  nodeSelector:
-    matchExpressions:
-      - key: kubernetes.io/hostname
-        operator: In
-        values: [k8s-1, k8s-2]
+  nodeSelector: {}
   defaults:
     # runsc needs Ethernet framing on netkit interfaces (gvisor/gvisor#18002).
     datapath-mode: netkit-l2
