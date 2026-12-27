@@ -55,8 +55,6 @@ spec:
           privateKey: {env: GITHUB_APP_PRIVATE_KEY}
           webhookSecret: {env: GITHUB_APP_WEBHOOK_SECRET}
       providers:
-        chatgpt:
-          type: chatgpt
         openai:
           type: openai
           apiKey: {env: OPENAI_API_KEY}
