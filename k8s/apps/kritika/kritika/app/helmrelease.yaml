@@ -64,10 +64,13 @@ spec:
               output: 4.50
               cacheRead: 0.075
       egress:
-        # GHCR redirects OCI image config blobs to its package storage host.
         allow:
+          # GHCR redirects OCI image config blobs to its package storage host.
           - ghcr.io
           - pkg-containers.githubusercontent.com
+          # GitHub releases can link out to upgrade guides and tagged source.
+          - raw.githubusercontent.com
+          - vector.dev
       embedding:
         model: openai/text-embedding-3-small
         dims: 1536
