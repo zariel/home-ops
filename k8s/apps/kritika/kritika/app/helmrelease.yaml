@@ -55,28 +55,34 @@ spec:
           privateKey: {env: GITHUB_APP_PRIVATE_KEY}
           webhookSecret: {env: GITHUB_APP_WEBHOOK_SECRET}
       providers:
+        anthropic:
+          type: anthropic
+          apiKey: {env: ANTHROPIC_API_KEY}
+          retries: 3
+          # The Messages API reports no cost, so spend is computed from these.
+          pricing:
+            claude-sonnet-5-6:
+              input: 2
+              output: 10
+              cacheRead: 0.10
+              cacheWrite: 2.50
+        # Anthropic has no embedding models.
         openai:
           type: openai
           apiKey: {env: OPENAI_API_KEY}
-          pricing:
-            gpt-5.4-mini:
-              input: 0.75
-              output: 4.50
-              cacheRead: 0.075
       egress:
         # The gateway checks resolved addresses. "*" allows public names only.
         allow: ["*"]
       embedding:
         model: openai/text-embedding-3-small
         dims: 1536
-      # Review and confidence both use function tools on Chat Completions.
-      # GPT-5.4 mini requires reasoning effort "none" for those requests.
       review:
-        model: openai/gpt-5.4-mini
-        effort: "none"
+        model: anthropic/claude-sonnet-5-6
+        effort: medium
+        cost: true
       confidence:
-        model: openai/gpt-5.4-mini
-        effort: "none"
+        model: anthropic/claude-sonnet-5-6
+        effort: low
         gate: false
     database:
       owner:
@@ -91,6 +97,8 @@ spec:
             name: kritika-oidc
             key: client_secret
     envFrom:
+      - secretRef:
+          name: kritika-anthropic
       - secretRef:
           name: kritika-openai
       - secretRef:

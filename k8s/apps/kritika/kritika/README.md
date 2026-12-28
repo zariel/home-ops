@@ -5,8 +5,12 @@ The dashboard at <https://kritika.cbannister.xyz> uses Pocket ID with the
 `POST /hooks/github` deliveries. The private GitHub App is
 [Kritika for Zariel](https://github.com/apps/kritika-for-zariel).
 Install it on selected repositories and enable each repository in Kritika.
-Reviews send pull request and repository context to OpenAI. Kritika also
+Reviews send pull request and repository context to Anthropic. Kritika also
 sends code chunks from enabled repositories to OpenAI for similar-code indexing.
+
+Anthropic usage draws on the monthly API credits of the linked Claude plan,
+which do not roll over. When they run out, reviews fail until the next credits
+arrive. Each review comment ends with what the pull request's reviews cost.
 
 Review and indexing Jobs run under the `gvisor` RuntimeClass provided by
 Katl. The chart's admission policy requires that class for runner Jobs.
@@ -15,9 +19,9 @@ The server uses the default runtime.
 Automatic PR reviews are enabled for repositories enabled in Kritika.
 Confidence scores are advisory.
 
-External Secrets reads `OPENAI_API_KEY` from `kritika` and the GitHub App
+External Secrets reads `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` from `kritika` and the GitHub App
 credentials from `kritika-github` in the `k8s` 1Password vault. Rotate the
-OpenAI key and GitHub credentials there. Reloader restarts Kritika after
+API keys and GitHub credentials there. Reloader restarts Kritika after
 the Secret updates.
 
 CloudNativePG owns the `kritika` database and its two login roles on
