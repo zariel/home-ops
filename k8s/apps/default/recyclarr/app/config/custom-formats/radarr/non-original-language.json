@@ -1,0 +1,17 @@
+{
+  "trash_id": "non-original-language",
+  "name": "Non-Original Language",
+  "includeCustomFormatWhenRenaming": false,
+  "specifications": [
+    {
+      "name": "Any language except the movie's original language",
+      "implementation": "LanguageSpecification",
+      "negate": false,
+      "required": true,
+      "fields": {
+        "value": -2,
+        "exceptLanguage": true
+      }
+    }
+  ]
+}

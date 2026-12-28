@@ -17,5 +17,6 @@ configMapGenerator:
   - name: recyclarr-radarr-custom-formats
     files:
       - config/custom-formats/radarr/hybrid-except-wildcat.json
+      - config/custom-formats/radarr/non-original-language.json
 generatorOptions:
   disableNameSuffixHash: true

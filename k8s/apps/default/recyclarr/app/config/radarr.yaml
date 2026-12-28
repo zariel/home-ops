@@ -72,6 +72,29 @@ quality_profiles:
       - *trash
 
 custom_formats:
+  # Also score existing profiles outside the managed quality lists.
+  - trash_ids:
+      - non-original-language
+    assign_scores_to:
+      - name: *remux
+        score: -10000
+      - name: *bd1080
+        score: -10000
+      - name: SQP-1
+        score: -10000
+      - name: SQP-2
+        score: -10000
+      - name: Any
+        score: -10000
+      - name: WEBDL
+        score: -10000
+      - name: SQP-5
+        score: -10000
+      - name: SQP-3
+        score: -10000
+      - name: peak
+        score: -10000
+
   # Keep Hybrid tagging, but let the custom format below enforce the group exception.
   - trash_ids:
       - 0f12c086e289cf966fa5948eac571f44 # Hybrid
