@@ -50,6 +50,22 @@ spec:
             app.kubernetes.io/name: miru
       toPorts: *http
   egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: default
+            app.kubernetes.io/name: sonarr
+      toPorts:
+        - ports:
+            - port: "8989"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: default
+            app: radarr
+      toPorts:
+        - ports:
+            - port: "7878"
+              protocol: TCP
     # History import reads watch history from Plex and Jellyfin.
     - toEndpoints:
         - matchLabels:
