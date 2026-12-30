@@ -34,15 +34,5 @@
         'These are CoreDNS **chart** versions. Chart changes: [compare](https://github.com/coredns/helm/compare/coredns-{{{currentVersion}}}...coredns-{{{newVersion}}}). If the rendered image changes, also review the [CoreDNS runtime release notes](https://github.com/coredns/coredns/releases).',
       ],
     },
-    {
-      description: 'Provide review context for Silo builds without upstream release tags',
-      matchDatasources: ['docker'],
-      matchPackageNames: ['ghcr.io/silo-server/silo-server'],
-      sourceUrl: 'https://github.com/Silo-Server/silo-server',
-      changelogUrl: 'https://github.com/Silo-Server/silo-server/commits/main/',
-      prBodyNotes: [
-        'Silo tracks an unversioned build. Upstream publishes no release tags, so automatic version-range release notes are unavailable. Review the [source history](https://github.com/Silo-Server/silo-server/commits/main/) and [database migrations](https://github.com/Silo-Server/silo-server/tree/main/migrations/sql). For an exact comparison, resolve both pinned images\' `org.opencontainers.image.revision` labels and compare those source commits; the container digests identify image artifacts.',
-      ],
-    },
   ],
 }

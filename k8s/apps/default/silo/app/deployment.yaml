@@ -53,18 +53,10 @@ spec:
               readOnly: true
       containers:
         - name: app
-          image: ghcr.io/silo-server/silo-server:latest@sha256:68594539d15d1bcbcaf676641f18918bb357936d8f67ce363bb6269930fbe90b
-          # Run directly as the pod user with external PostgreSQL.
-          command: [silo]
+          image: ghcr.io/home-operations/silo-server:0.24.0@sha256:090be81420a0de789a850516dc02b82a8158f859ec8ddfd4778f782ca81ff67a
           env:
             - name: TZ
               value: Europe/London
-            - name: MODE
-              value: integrated
-            - name: POSTGRES_TUNE
-              value: "off"
-            - name: SILO_PLUGIN_CACHE_DIR
-              value: /var/lib/silo/plugins
             - name: SILO_TRUSTED_PROXIES
               value: 172.20.0.0/16
             # Add the relay's cluster CA to the system roots.
@@ -139,7 +131,7 @@ spec:
               readOnly: true
             - name: data
               # /var/lib/silo is a symlink to this directory in the image.
-              mountPath: /config/silo
+              mountPath: /config
             - name: transcode
               mountPath: /tmp/silo-transcode
             - name: downloads
