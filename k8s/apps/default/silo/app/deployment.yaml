@@ -53,7 +53,7 @@ spec:
               readOnly: true
       containers:
         - name: app
-          image: ghcr.io/home-operations/silo-server:0.24.0@sha256:090be81420a0de789a850516dc02b82a8158f859ec8ddfd4778f782ca81ff67a
+          image: ghcr.io/home-operations/silo-server:0.24.1@sha256:17f0e85edd071426707c45acc9e7c76c410c45022ae9a1956cdfa6d698675ef6
           env:
             - name: TZ
               value: Europe/London
