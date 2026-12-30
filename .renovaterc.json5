@@ -24,6 +24,17 @@
   ],
   nix: {
     enabled: true,
+    // Branch-tracked inputs such as nixpkgs only move when the lock file is
+    // refreshed; Renovate proposes no other update for them.
+    lockFileMaintenance: {
+      enabled: true,
+      schedule: ['* 5 * * *'],
+      automerge: true,
+      // Branch automerge never opens a pull request, so Flate and Kritika
+      // would not run.
+      automergeType: 'pr',
+      ignoreTests: false,
+    },
   },
   packageRules: [
     {
