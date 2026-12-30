@@ -17,7 +17,11 @@ Katl. The chart's admission policy requires that class for runner Jobs.
 The server uses the default runtime.
 
 Automatic PR reviews are enabled for repositories enabled in Kritika.
-Confidence scores are advisory.
+Confidence scores are advisory unless a repository's `.kritika.yaml` sets
+`confidence.gate`. This repository does: a P0 or P1 finding, an unanswered
+concern or a failed review fails the `Kritika / Review` status, which stops
+Renovate from automerging. A person can still merge. Its reviews start when
+the Flate workflow adds the `flate/rendered` label, or on request.
 
 External Secrets reads `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` from `kritika` and the GitHub App
 credentials from `kritika-github` in the `k8s` 1Password vault. Rotate the

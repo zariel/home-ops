@@ -84,6 +84,9 @@ spec:
         model: anthropic/claude-sonnet-5-6
         effort: low
         gate: false
+      trigger:
+        # Lets CI update what a review reads, such as a rendered diff, after a push.
+        settle: 2m
     database:
       owner:
         existingSecret: kritika-owner

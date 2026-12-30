@@ -1,5 +1,16 @@
 ---
 # yaml-language-server: $schema=https://kritika.home-operations.com/kritika.schema.json
+trigger:
+  include:
+    # Flate adds this label once its rendered diff is on the pull request, so
+    # that the review can read it.
+    - name: awaiting-flate
+      expr: 'pr.event == "manual" || pr.labels.exists(l, l.name == "flate/rendered")'
+confidence:
+  # Renovate automerges only on green statuses, so a P0 or P1 finding, or an
+  # unanswered concern, holds the merge for a person.
+  gate: true
+  threshold: 5
 comments:
   summary: .github/kritika/summary.md.tmpl
 skills:

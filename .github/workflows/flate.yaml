@@ -98,6 +98,15 @@ jobs:
           message-id: ${{ github.event.pull_request.number }}/k8s/helmrelease
           delete-on-status: success
 
+      # Kritika reviews a pull request once it has this label, so add it only
+      # after the diff comment is up to date.
+      - if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        name: Label as Rendered
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_LABELS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels
+        run: gh api --method POST "$PR_LABELS" -f 'labels[]=flate/rendered' --silent
+
   success:
     if: ${{ !cancelled() }}
     needs: flate
