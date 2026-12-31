@@ -28,6 +28,11 @@ spec:
     name: home-kubernetes
     namespace: flux-system
   wait: false
+  healthChecks:
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: *app
+      namespace: *namespace
   interval: 30m
   retryInterval: 1m
   timeout: 5m

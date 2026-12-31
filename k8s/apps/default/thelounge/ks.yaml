@@ -18,6 +18,7 @@ spec:
       APP: *app
   prune: true
   dependsOn:
+    - name: znc
     - name: rook-ceph-cluster
       namespace: rook-ceph
     - name: cluster-ca-bundle
