@@ -42,7 +42,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: wizarr
-          image: ghcr.io/wizarrrr/wizarr:v2026.12.2
+          image: ghcr.io/wizarrrr/wizarr:v2027.1.0
           imagePullPolicy: "IfNotPresent"
           env:
             - name: TZ
