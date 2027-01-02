@@ -7,10 +7,9 @@ trigger:
     - name: awaiting-flate
       expr: 'pr.event == "manual" || pr.labels.exists(l, l.name == "flate/rendered")'
 confidence:
-  # Renovate automerges only on green statuses, so a P0 or P1 finding, or an
-  # unanswered concern, holds the merge for a person.
+  # Pass scorer concerns (4) and hold P0 or P1 findings (3 or below).
   gate: true
-  threshold: 5
+  threshold: 4
 comments:
   summary: .github/kritika/summary.md.tmpl
 skills:

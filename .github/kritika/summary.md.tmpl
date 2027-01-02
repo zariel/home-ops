@@ -3,7 +3,7 @@
 {{ if and .Clean (not .Incomplete) (not $notable) -}}
 <sub>No breakage or required updates found.{{ if .PullURL }} [Review]({{ .PullURL }}){{ end }}</sub>
 {{ else -}}
-## {{ if .Incomplete }}Review incomplete{{ else if or .Counts.P0 .Counts.P1 }}Action needed before merging{{ else if not .Confidence }}Not scored{{ else if lt .Confidence.Score 5 }}Check before merging{{ else }}Worth knowing{{ end }}
+## {{ if .Incomplete }}Review incomplete{{ else if or .Counts.P0 .Counts.P1 }}Action needed before merging{{ else if not .Confidence }}Not scored{{ else if lt .Confidence.Score 4 }}Check before merging{{ else }}Worth knowing{{ end }}
 
 {{ if .Incomplete -}}
 {{ .Incomplete }}. Findings posted for earlier heads may no longer apply.

@@ -18,10 +18,10 @@ The server uses the default runtime.
 
 Automatic PR reviews are enabled for repositories enabled in Kritika.
 Confidence scores are advisory unless a repository's `.kritika.yaml` sets
-`confidence.gate`. This repository does: a P0 or P1 finding, an unanswered
-concern or a failed review fails the `Kritika / Review` status, which stops
-Renovate from automerging. A person can still merge. Its reviews start when
-the Flate workflow adds the `flate/rendered` label, or on request.
+`confidence.gate`. Here a score below 4 or a failed review stops Renovate
+from automerging. A scorer concern alone passes at 4. Reserve P0 and P1
+for changes that break cluster functionality. A person can still merge.
+Reviews start on request or when Flate adds the `flate/rendered` label.
 
 External Secrets reads `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` from `kritika` and the GitHub App
 credentials from `kritika-github` in the `k8s` 1Password vault. Rotate the
